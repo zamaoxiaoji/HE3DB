@@ -215,11 +215,38 @@ int main()
 {
     int num_test = 100;
     // 8 bit 使用 lvl1 (1-9 bits)
+    tlwelvl1_comparison_test(1, num_test);
+    tlwelvl1_comparison_test(2, num_test);
+    tlwelvl1_comparison_test(3, num_test);
     tlwelvl1_comparison_test(4, num_test);
+    tlwelvl1_comparison_test(5, num_test);
+    tlwelvl1_comparison_test(6, num_test);
+    tlwelvl1_comparison_test(7, num_test);
     tlwelvl1_comparison_test(8, num_test);
+    tlwelvl1_comparison_test(9, num_test);
     // 16, 24, 32 bit 使用 lvl2 (10-32 bits)
+    tlwelvl2_comparison_test(10, num_test);
+    tlwelvl2_comparison_test(11, num_test);
+    tlwelvl2_comparison_test(12, num_test);
+    tlwelvl2_comparison_test(13, num_test);
+    tlwelvl2_comparison_test(14, num_test);
+    tlwelvl2_comparison_test(15, num_test);
     tlwelvl2_comparison_test(16, num_test);
+    tlwelvl2_comparison_test(17, num_test);
+    tlwelvl2_comparison_test(18, num_test);
+    tlwelvl2_comparison_test(19, num_test);
+    tlwelvl2_comparison_test(20, num_test);
+    tlwelvl2_comparison_test(21, num_test);
+    tlwelvl2_comparison_test(22, num_test);
+    tlwelvl2_comparison_test(23, num_test);
     tlwelvl2_comparison_test(24, num_test);
+    tlwelvl2_comparison_test(25, num_test);
+    tlwelvl2_comparison_test(26, num_test);
+    tlwelvl2_comparison_test(27, num_test);
+    tlwelvl2_comparison_test(28, num_test);
+    tlwelvl2_comparison_test(29, num_test);
+    tlwelvl2_comparison_test(30, num_test);
+    tlwelvl2_comparison_test(31, num_test);
     tlwelvl2_comparison_test(32, num_test);
 }
 
