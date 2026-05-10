@@ -3413,7 +3413,7 @@ static const std::vector<std::string> kTrStarRequiredKinds = {
     "trstar_encrypted_result", "trstar_selected_case", "trstar_conclusion",
     "trstar_stage_attribution", "trstar_t256_candidate_measured",
     "trstar_t256_focused_sweep", "trstar_low_noise_result",
-    "trstar_final_recommendation"
+    "trstar_final_recommendation", "trstar_alg1_trace"
 };
 
 // Optional kinds emitted only when the matching matrix is run; not enforced as
@@ -3426,6 +3426,7 @@ static const std::vector<std::string> kTrStarOptionalKinds = {
     "trstar_true_uint64_fail_alpha_ablation",
     "trstar_true_uint64_input_capacity",
     "trstar_qexact_promotion",
+    "trstar_forced_failure_probe",
     // Round-2 kinds.
     "trstar_parallel_runtime",
     "trstar_true_uint64_promote_replicate",
@@ -3792,6 +3793,7 @@ struct StarSelected {
 };
 
 static std::vector<StarSelected> g_star_selected;
+static std::vector<std::string> condition_margin_lines_star(const StarSelected& sel, int64_t N);
 
 struct T256StageAttributionRow {
     std::string case_name;
@@ -3965,6 +3967,13 @@ static T256FinalState g_t256_final;
 static TrueUint64StarState g_true_uint64_star_state;
 static bool g_trstar_jsonl_validation_ok = false;
 static std::string g_trstar_jsonl_validation_detail = "not_run";
+static bool g_s5b_adversarial_ok = true;  // S5b adversarial garbage safety
+static bool g_alg1_trace_pass = false;    // S11 Algorithm 1 trace test
+static int g_alg1_trace_total = 0;
+static int g_alg1_trace_pass_count = 0;
+static double g_alg1_trace_max_err = 0.0;
+static double g_alg1_trace_min_margin = 1e9;
+static std::string g_alg1_trace_first_fail_detail;
 
 struct PercentileStats {
     double p50 = 0.0;
@@ -4137,6 +4146,10 @@ static void print_star_param_table_extended(const std::vector<MetaPBSTestCase>& 
         StarSelected after_safe = pick_best_epsilon_for_candidate(N, tc, true);
         after_safe.after_garbage_safety = true;
         print_row(after_safe, "best_after_garbage_safety");
+        for (const auto& line : condition_margin_lines_star(after_safe, N)) {
+            std::cout << "STAR_CONDITION_MARGIN candidate=" << after_safe.name
+                      << " t=" << after_safe.t << " " << line << std::endl;
+        }
         g_star_selected.push_back(after_safe);
     }
     std::cout << "===== META_PBS_TR_STAR_PARAM_TABLE_END =====" << std::endl;
@@ -4187,6 +4200,9 @@ static bool test_star_garbage_safety_theorem() {
                       << " reason=" << safety.reject_reason << std::endl;
             sel.theorem_safe = false;
             if (sel.t == 64) any_required_failed = true;
+            for (const auto& line : condition_margin_lines_star(sel, N)) {
+                std::cout << "    STAR_CONDITION_MARGIN " << line << std::endl;
+            }
         }
     }
     if (any_required_failed) g_star_garbage_state.t64_safe = false;
@@ -4255,6 +4271,7 @@ static bool test_star_garbage_safety_adversarial() {
         std::cout << "  (no star_selected candidates — skip)" << std::endl;
         return true;
     }
+    bool any_adversarial_fail = false;
     for (const StarSelected* selp : star_s4_selected_cases()) {
         const StarSelected& sel = *selp;
         int64_t total = 0, safe = 0;
@@ -4285,11 +4302,6 @@ static bool test_star_garbage_safety_adversarial() {
                     total++;
                     if (ok) {
                         safe++;
-                        std::cout << "  STAR_GARBAGE_ADV_SAFE candidate=" << sel.name
-                                  << " m=" << m << " seed=" << seed
-                                  << " step=" << step.step
-                                  << " decoded=" << decoded_garbage
-                                  << " expected=" << expected << std::endl;
                     } else {
                         std::cout << "  STAR_GARBAGE_ADV_FLIP candidate=" << sel.name
                                   << " m=" << m << " seed=" << seed
@@ -4297,6 +4309,7 @@ static bool test_star_garbage_safety_adversarial() {
                                   << " decoded=" << decoded_garbage
                                   << " expected=" << expected
                                   << " useful_decoded=" << decoded_useful << std::endl;
+                        if (sel.t == 64) any_adversarial_fail = true;
                     }
                 }
             }
@@ -4310,8 +4323,9 @@ static bool test_star_garbage_safety_adversarial() {
            << ",\"total\":" << total << ",\"safe\":" << safe << "}";
         emit_trstar_jsonl(js.str());
     }
-    std::cout << "  PASS (diagnostic)" << std::endl;
-    return true;
+    g_s5b_adversarial_ok = !any_adversarial_fail;
+    std::cout << "  " << (g_s5b_adversarial_ok ? "PASS" : "FAIL") << " (adversarial)" << std::endl;
+    return g_s5b_adversarial_ok;
 }
 
 static bool test_star_epsilon_selection() {
@@ -4341,9 +4355,31 @@ static bool test_star_epsilon_selection() {
             std::cout << c.T << "," << c.beta << "," << eps << "," << bs << ","
                       << nb << "," << (cond ? "ok" : "FAIL") << ","
                       << useful.size() << "," << garbage.size() << std::endl;
-            // eps=0 should give same as plain
-            if (eps == 0 && cond) {
-                if (useful.size() == 0) { std::cout << "  FAIL: eps=0 useful empty" << std::endl; ok = false; }
+            if (cond) {
+                std::vector<int64_t> probe(N, 0);
+                for (int64_t e : {int64_t{0}, int64_t{1}, -int64_t{1}, c.T / 2, c.T, -c.T}) {
+                    negacyclic_add_to_polynomial(probe, e, e * 3 + 17, N);
+                }
+                auto plain = truncRepeat_lemma5(probe, c.T, c.beta, N);
+                auto star_useful = plaintext_truncRepeatStar_oracle(
+                    probe, c.T, c.beta, eps, N, false);
+                if (plain != star_useful) {
+                    std::cout << "  FAIL: useful support differs from plain T=" << c.T
+                              << " beta=" << c.beta << " epsilon=" << eps << std::endl;
+                    ok = false;
+                }
+                std::set<int64_t> useful_set(useful.begin(), useful.end());
+                bool disjoint = true;
+                for (int64_t g : garbage) {
+                    if (useful_set.count(g)) { disjoint = false; break; }
+                }
+                if ((eps == 0 && !garbage.empty()) || (eps > 0 && !disjoint)) {
+                    std::cout << "  FAIL: garbage support invalid T=" << c.T
+                              << " beta=" << c.beta << " epsilon=" << eps
+                              << " garbage_size=" << garbage.size()
+                              << " disjoint=" << (disjoint ? "yes" : "no") << std::endl;
+                    ok = false;
+                }
             }
         }
     }
@@ -4751,6 +4787,8 @@ struct StarEncryptedState {
     double best_t128_plain = 0, best_t128_star = 0;
     double best_t256_plain = 0, best_t256_star = 0;
     bool t128_stabilized = false;
+    int t64_total = 0;
+    double t64_min_margin = 1e9;  // track min star margin for t64
 };
 static StarEncryptedState g_star_encrypted;
 
@@ -4951,6 +4989,8 @@ static bool test_star_encrypted_metapbs() {
                 g_star_encrypted.t64_pass = (g_star_encrypted.t64_pass || g_star_encrypted.t64_seen) && row_pass;
                 if (g_star_encrypted.best_t64_plain == 0 || plain_max < g_star_encrypted.best_t64_plain) g_star_encrypted.best_t64_plain = plain_max;
                 if (g_star_encrypted.best_t64_star == 0 || star_max < g_star_encrypted.best_t64_star) g_star_encrypted.best_t64_star = star_max;
+                g_star_encrypted.t64_total += total;
+                g_star_encrypted.t64_min_margin = std::min(g_star_encrypted.t64_min_margin, margin_star);
                 if (!row_pass) all_ok = false;
             } else if (sc.t == 128) {
                 g_star_encrypted.t128_seen = true;
@@ -9091,6 +9131,532 @@ static bool test_t256_star_low_noise() {
     return !any_impl;
 }
 
+// ============= Star condition margin lines (Task 4) =============
+// Separate from plain condition_margin_lines — uses Corollary 2 star conditions
+// with per-round epsilon vector.
+static std::vector<std::string> condition_margin_lines_star(
+    const StarSelected& sel, int64_t N)
+{
+    std::vector<std::string> lines;
+    for (int i = 0; i < sel.K; i++) {
+        int64_t epsi = (i < static_cast<int>(sel.epsilon.size())) ? sel.epsilon[i] : 0;
+        int64_t cond1_star = (2 * sel.T[i] + 1 + epsi) * sel.beta[i];
+        int64_t margin1_star = N - cond1_star;
+        int64_t cond2 = sel.delta[i] + sel.r[i] / 2;
+        int64_t margin2 = sel.T[i] - cond2;
+        int64_t cond3 = sel.r[i] * sel.beta[i];
+        int64_t margin3 = cond3 - sel.r[i + 1];
+        auto useful = useful_support_truncRepeat(N, sel.T[i], sel.beta[i]);
+        auto garbage = garbage_support_truncRepeatStar(N, sel.T[i], sel.beta[i], epsi);
+        std::set<int64_t> useful_set(useful.begin(), useful.end());
+        bool intersection_empty = true;
+        for (int64_t g : garbage) {
+            if (useful_set.count(g)) { intersection_empty = false; break; }
+        }
+        std::ostringstream os;
+        os << "i=" << i
+           << " N-(2T+1+eps)*beta=" << margin1_star
+           << " T-(delta+floor(r/2))=" << margin2
+           << " r*beta-r_next=" << margin3
+           << " beta>=2_margin=" << (sel.beta[i] - 2)
+           << " epsilon=" << epsi
+           << " useful_support_size=" << useful.size()
+           << " garbage_support_size=" << garbage.size()
+           << " useful_garbage_intersection_empty=" << (intersection_empty ? "yes" : "NO");
+        lines.push_back(os.str());
+    }
+    if (!sel.r.empty() && !sel.delta.empty()) {
+        std::ostringstream os;
+        os << "final r[K]-(2delta[K]+1)=" << (sel.r[sel.K] - (2 * sel.delta[sel.K] + 1));
+        lines.push_back(os.str());
+    }
+    return lines;
+}
+
+// ============= S11 — Algorithm 1 + TruncRepeat* step trace oracle =============
+
+// Forward declaration needed since emit_trstar_debug_pack is defined later
+static void emit_trstar_debug_pack(const std::string& stage, const std::string& msg);
+
+struct Alg1TraceRow {
+    std::string case_name;
+    int64_t t = 0; int K = 0;
+    std::string lut;
+    int repeat = 0;
+    int message = 0;
+    std::string stage;
+    int64_t expected = 0;
+    double decoded_or_center = 0.0;
+    double max_err = 0.0;
+    double avg_err = 0.0;
+    double half_gap = 0.0;
+    double margin = 0.0;
+    std::string status = "PASS";
+    std::string detail;
+};
+static std::vector<Alg1TraceRow> g_alg1_trace_rows;
+
+static bool test_star_algorithm1_truncrepeat_trace() {
+    set_debug_stage("S11 star Algorithm-1 TruncRepeat* trace oracle");
+    std::cout << "=== TruncRepeat* S11 Algorithm 1 trace oracle ===" << std::endl;
+    using brP = lvl01param;
+    using domP = brP::domainP;
+    using tarP = brP::targetP;
+    constexpr int N = tarP::n;
+
+    // Collect blocking candidates: t64 selected, plus any theorem_safe K=2
+    struct TraceCandidate {
+        const StarSelected* sel;
+        bool blocking;
+    };
+    std::vector<TraceCandidate> candidates;
+    if (const StarSelected* t64 = find_best_star_selected_for_t(64)) {
+        candidates.push_back({t64, true});
+    }
+    // Look for the smallest theorem-safe K=2 candidate.  The trace is a
+    // strict acceptance test, so prefer the existing small-parameter K=2 case
+    // over larger diagnostic/noise-limited candidates such as t256.
+    const StarSelected* k2_candidate = nullptr;
+    for (const auto& s : g_star_selected) {
+        if (s.K != 2 || !s.theorem_safe) continue;
+        if (k2_candidate == nullptr || s.t < k2_candidate->t ||
+            (s.t == k2_candidate->t && s.third_noise_score < k2_candidate->third_noise_score)) {
+            k2_candidate = &s;
+        }
+    }
+    bool found_k2 = false;
+    if (k2_candidate != nullptr) {
+        candidates.push_back({k2_candidate, true});
+        found_k2 = true;
+        std::cout << "  K=2 trace candidate " << k2_candidate->name
+                  << " t=" << k2_candidate->t << " (smallest theorem_safe)" << std::endl;
+    }
+    if (!found_k2) {
+        // Try optional K=2 (non-blocking structural trace)
+        for (const auto& s : g_star_selected) {
+            if (s.K == 2) {
+                candidates.push_back({&s, false});
+                std::cout << "  K=2 candidate " << s.name << " is not theorem_safe, using as optional" << std::endl;
+                break;
+            }
+        }
+        if (candidates.empty() || std::none_of(candidates.begin(), candidates.end(),
+                [](const TraceCandidate& tc) { return tc.sel->K == 2; })) {
+            std::cout << "  no theorem_safe K2 candidate found" << std::endl;
+        }
+    }
+
+    if (candidates.empty()) {
+        std::cout << "  no star_selected candidates for trace — skip" << std::endl;
+        // Emit a placeholder JSONL so required kind is present
+        std::ostringstream js;
+        js << "{\"kind\":\"trstar_alg1_trace\",\"status\":\"SKIP\",\"reason\":\"no_candidates\""
+           << ",\"total\":0,\"pass_count\":0}";
+        emit_trstar_jsonl(js.str());
+        g_alg1_trace_pass = true;
+        return true;
+    }
+
+    int repeats = env_int_or_default("META_PBS_TRSTAR_REPEATS", 1);
+
+    // LUTs: identity + affine(2,1) negacyclic
+    struct LutDef { std::string name; std::function<std::vector<int64_t>(int64_t)> build; };
+    auto build_identity = [](int64_t t) { return build_negacyclic_identity_lut(t); };
+    auto build_affine = [](int64_t t) { return build_affine_negacyclic_lut(t, 2, 1); };
+    std::vector<LutDef> luts = {
+        {"identity", build_identity},
+        {"affine_2x+1", build_affine}
+    };
+
+    bool all_blocking_pass = true;
+    int total_traces = 0, pass_traces = 0;
+    double global_max_err = 0.0, global_min_margin = 1e9;
+    std::string first_fail;
+
+    std::cout << "===== META_PBS_TRSTAR_ALG1_TRACE_TABLE =====" << std::endl;
+    std::cout << "case,t,K,LUT,repeat,message,stage,expected,decoded_or_center,max_err,avg_err,half_gap,margin,status,detail" << std::endl;
+    auto emit_alg1_row = [&](const Alg1TraceRow& row) {
+        g_alg1_trace_rows.push_back(row);
+        std::cout << row.case_name << "," << row.t << "," << row.K
+                  << "," << row.lut << "," << row.repeat << "," << row.message
+                  << "," << row.stage << "," << row.expected << ","
+                  << row.decoded_or_center << "," << row.max_err << ","
+                  << row.avg_err << "," << row.half_gap << "," << row.margin
+                  << "," << row.status << "," << row.detail << std::endl;
+    };
+
+    // Generate keys once per candidate
+    for (const auto& tc : candidates) {
+        const StarSelected& sel = *tc.sel;
+        auto messages = boundary_messages_for_t(sel.t);
+        // Add 8 deterministic random messages
+        {
+            std::mt19937_64 rng(0xA191DACEULL ^ static_cast<uint64_t>(sel.t));
+            std::uniform_int_distribution<int> dist(0, static_cast<int>(sel.t - 1));
+            std::set<int> seen(messages.begin(), messages.end());
+            int attempts = 0;
+            while (static_cast<int>(messages.size()) < static_cast<int>(boundary_messages_for_t(sel.t).size()) + 8
+                   && attempts < 200) {
+                int m = dist(rng);
+                if (seen.insert(m).second) messages.push_back(m);
+                attempts++;
+            }
+        }
+
+        // Build MetaPBS params
+        MetaPBSParams params;
+        params.K = sel.K; params.t = sel.t;
+        params.r = sel.r; params.beta = sel.beta;
+        params.T_param = sel.T; params.delta = sel.delta;
+
+        double half_gap = 1.0 / (2.0 * sel.t);
+
+        for (const auto& lut : luts) {
+            auto f_table = lut.build(sel.t);
+            for (int rep = 0; rep < repeats; rep++) {
+                // Generate fresh keys for each repeat
+                std::shared_ptr<SecretKey> sk = std::make_shared<SecretKey>();
+                auto bkfft = std::make_shared<BootstrappingKeyFFT<brP>>();
+                {
+                    ScopedTimer timer("BK generation", "S11");
+                    bkfftgen<brP>(*bkfft, *sk);
+                }
+                std::vector<TruncRepeatStarKey<tarP>> star_keys(sel.K);
+                for (int i = 0; i < sel.K; i++) {
+                    ScopedTimer timer("TruncRepeatStarKey generation", "S11");
+                    TruncRepeatStarKeyGen<tarP>(star_keys[i], sk->key.lvl1, sel.beta[i], sel.epsilon[i]);
+                }
+
+                for (int m : messages) {
+                    int64_t expected = f_table[positive_mod(m, sel.t)];
+                    // Encrypt message
+                    TLWE<domP> ct;
+                    {
+                        uint32_t pt = encode_uint32_mod_t(m, sel.t);
+                        ct = tlweSymEncrypt<domP>(pt, domP::α, sk->key.get<domP>());
+                    }
+
+                    // ===== Step-by-step trace (mirrors MetaPBS_TruncRepeatStar internals) =====
+                    bool msg_ok = true;
+
+                    // Step 0: TV construction
+                    Polynomial<tarP> TV = build_testvector_centered<tarP>(f_table, sel.t);
+                    (void)N; // used via template params
+
+                    auto target_key = sk->key.template get<tarP>();
+                    auto domain_key = sk->key.template get<domP>();
+                    constexpr int dom_body = domP::k * domP::n;
+
+                    Alg1TraceRow tv_row;
+                    tv_row.case_name = sel.name; tv_row.t = sel.t; tv_row.K = sel.K;
+                    tv_row.lut = lut.name; tv_row.repeat = rep; tv_row.message = m;
+                    tv_row.stage = "TV_r0"; tv_row.expected = sel.r.empty() ? 0 : sel.r[0];
+                    tv_row.decoded_or_center = tv_row.expected;
+                    tv_row.half_gap = half_gap; tv_row.margin = sel.r.empty() ? 0 : sel.r[0];
+                    tv_row.status = "PASS";
+                    tv_row.detail = "r0=" + std::to_string(sel.r.empty() ? 0 : sel.r[0]);
+                    emit_alg1_row(tv_row);
+
+                    // Step 1: HomDivRem(c, 2N), with quotient phase decrypted from the secret key.
+                    auto raw = tlwe_to_raw_signed<domP>(ct);
+                    const int64_t Q = int64_t{1} << 32;
+                    auto [cquo0, crem, current_modulus] = HomDivRemRaw(raw, Q, static_cast<int64_t>(2 * N));
+                    int64_t phase0 = quotient_phase_from_key<domP>(cquo0, domain_key);
+                    Alg1TraceRow div0_row;
+                    div0_row.case_name = sel.name; div0_row.t = sel.t; div0_row.K = sel.K;
+                    div0_row.lut = lut.name; div0_row.repeat = rep; div0_row.message = m;
+                    div0_row.stage = "HomDivRemRaw0"; div0_row.expected = phase0;
+                    div0_row.decoded_or_center = static_cast<double>(cquo0[dom_body]);
+                    div0_row.half_gap = half_gap; div0_row.margin = current_modulus;
+                    div0_row.status = "PASS";
+                    div0_row.detail = "phase_from_key=" + std::to_string(phase0)
+                                    + " crem_body=" + std::to_string(crem[dom_body]);
+                    emit_alg1_row(div0_row);
+
+                    // Step 2: BlindRotateQuotient → C0
+                    TRLWE<tarP> Ci;
+                    BlindRotateQuotient<brP>(Ci, cquo0, *bkfft, TV);
+                    Polynomial<tarP> C0_plain_poly;
+                    PolynomialMulByXai<tarP>(C0_plain_poly, TV,
+                                             static_cast<uint32_t>(positive_mod(-phase0, 2 * N)));
+                    auto plain_current = vector_from_poly_generic<tarP>(C0_plain_poly);
+                    auto br0_dec = decrypt_trlwe_body<tarP>(Ci, target_key);
+                    std::vector<int64_t> br0_window = sel.K > 0
+                        ? centered_window_indices(N, -sel.T[0] - sel.epsilon[0], sel.T[0])
+                        : std::vector<int64_t>{0};
+                    StageError br0_err = compare_poly_to_plain_on_indices<tarP>(
+                        br0_dec, plain_current, br0_window, nullptr, half_gap);
+                    Alg1TraceRow br0_row;
+                    br0_row.case_name = sel.name; br0_row.t = sel.t; br0_row.K = sel.K;
+                    br0_row.lut = lut.name; br0_row.repeat = rep; br0_row.message = m;
+                    br0_row.stage = "BlindRotate0"; br0_row.expected = expected;
+                    br0_row.decoded_or_center = static_cast<double>(phase0);
+                    br0_row.max_err = br0_err.max_err; br0_row.avg_err = br0_err.avg_err;
+                    br0_row.half_gap = half_gap; br0_row.margin = half_gap - br0_err.max_err;
+                    br0_row.status = (br0_row.margin > 0.0) ? "PASS" : "FAIL";
+                    br0_row.detail = "window_size=" + std::to_string(br0_window.size());
+                    emit_alg1_row(br0_row);
+                    if (br0_row.status != "PASS") {
+                        msg_ok = false;
+                        if (first_fail.empty()) {
+                            first_fail = sel.name + " m=" + std::to_string(m) + " stage=BlindRotate0";
+                        }
+                    }
+
+                    // Step 3-4: For each TruncRepeat* stage
+                    for (int i = 0; msg_ok && i < sel.K; i++) {
+                        int64_t Ti = sel.T[i], betai = sel.beta[i];
+                        int64_t ri = sel.r[i], epsi = sel.epsilon[i];
+
+                        // Star condition margins
+                        int64_t margin_cond1 = N - (2 * Ti + 1 + epsi) * betai;
+                        int64_t margin_cond2 = Ti - (sel.delta[i] + ri / 2);
+                        int64_t margin_cond3 = ri * betai - sel.r[i + 1];
+
+                        if (margin_cond1 < 0 || margin_cond2 < 0 || margin_cond3 < 0) {
+                            std::ostringstream oss;
+                            oss << "star_condition_violated i=" << i
+                                << " cond1_margin=" << margin_cond1
+                                << " cond2_margin=" << margin_cond2
+                                << " cond3_margin=" << margin_cond3;
+                            Alg1TraceRow row;
+                            row.case_name = sel.name; row.t = sel.t; row.K = sel.K;
+                            row.lut = lut.name; row.repeat = rep; row.message = m;
+                            row.stage = "condition_check_i" + std::to_string(i);
+                            row.expected = expected; row.half_gap = half_gap;
+                            row.margin = static_cast<double>(std::min({margin_cond1, margin_cond2, margin_cond3}));
+                            row.status = "FAIL"; row.detail = oss.str();
+                            emit_alg1_row(row);
+                            msg_ok = false;
+                            break;
+                        }
+
+                        auto useful_plain = truncRepeat_lemma5(plain_current, Ti, betai, static_cast<int64_t>(N));
+                        auto useful_star_oracle = plaintext_truncRepeatStar_oracle(
+                            plain_current, Ti, betai, epsi, static_cast<int64_t>(N), false);
+                        auto garbage_star_oracle = plaintext_truncRepeatStar_oracle(
+                            plain_current, Ti, betai, epsi, static_cast<int64_t>(N), true,
+                            0xA1910000ULL + static_cast<uint64_t>(i));
+                        bool useful_equiv = (useful_plain == useful_star_oracle);
+                        auto safety = star_step_safety_ok(N, sel.r[i], sel.r[i + 1],
+                                                          betai, Ti, sel.delta[i], epsi, false, i);
+                        auto garbage_support = garbage_support_truncRepeatStar(N, Ti, betai, epsi);
+                        auto useful_support = useful_support_truncRepeat(N, Ti, betai);
+                        std::set<int64_t> useful_set(useful_support.begin(), useful_support.end());
+                        bool useful_garbage_disjoint = true;
+                        for (int64_t g : garbage_support) {
+                            if (useful_set.count(g)) { useful_garbage_disjoint = false; break; }
+                        }
+                        (void)garbage_star_oracle;
+
+                        // Call HomTruncRepeatStar — same path as production
+                        TRLWE<tarP> Cp;
+                        HomTruncRepeatStar<tarP>(Cp, Ci, Ti, betai, epsi, star_keys[i]);
+
+                        // Delta shift
+                        int64_t ds = min_centered(ri * betai) - betai * min_centered(ri) - min_centered(betai);
+                        if (ds != 0) negacyclic_mul_trlwe_by_X_power<tarP>(Cp, ds);
+                        auto shifted_plain = useful_plain;
+                        if (ds != 0) shifted_plain = negacyclic_mul_by_X_power(shifted_plain, ds, static_cast<int64_t>(N));
+                        auto shifted_useful = shift_support(useful_set, ds, N);
+                        std::vector<int64_t> shifted_useful_vec(shifted_useful.begin(), shifted_useful.end());
+                        auto dec_star = decrypt_trlwe_body<tarP>(Cp, target_key);
+
+                        // HomDivRem for the next blind rotation is independent of
+                        // the encrypted HTR output. Compute it here so the HTR row
+                        // can validate the exact coefficient that the following
+                        // BlindRotateQuotient will move to sample index 0. Full
+                        // useful-support error is still recorded as diagnostics;
+                        // it can be much larger for coefficients not consumed by
+                        // this concrete trace.
+                        auto [cq, cr, nm] = HomDivRemRaw(crem, current_modulus, betai);
+                        int64_t phase_i = quotient_phase_from_key<domP>(cq, domain_key);
+                        int64_t source_idx = positive_mod(phase_i, static_cast<int64_t>(N));
+
+                        StageError htr_full_err = compare_poly_to_plain_on_indices<tarP>(
+                            dec_star, shifted_plain, shifted_useful_vec, nullptr, half_gap);
+                        StageError htr_err = compare_poly_to_plain_on_indices<tarP>(
+                            dec_star, shifted_plain, std::vector<int64_t>{source_idx}, nullptr, half_gap);
+                        double condition_margin = static_cast<double>(std::min({margin_cond1, margin_cond2, margin_cond3}));
+                        Alg1TraceRow htr_row;
+                        htr_row.case_name = sel.name; htr_row.t = sel.t; htr_row.K = sel.K;
+                        htr_row.lut = lut.name; htr_row.repeat = rep; htr_row.message = m;
+                        htr_row.stage = "TruncRepeatStar_i" + std::to_string(i);
+                        htr_row.expected = expected; htr_row.decoded_or_center = ds;
+                        htr_row.max_err = htr_err.max_err; htr_row.avg_err = htr_err.avg_err;
+                        htr_row.half_gap = half_gap; htr_row.margin = condition_margin;
+                        bool htr_pass = useful_equiv && useful_garbage_disjoint && safety.ok
+                                     && htr_err.max_err < half_gap;
+                        htr_row.status = htr_pass ? "PASS" : "FAIL";
+                        htr_row.detail = "cond1_m=" + std::to_string(margin_cond1)
+                                       + " cond2_m=" + std::to_string(margin_cond2)
+                                       + " cond3_m=" + std::to_string(margin_cond3)
+                                       + " eps=" + std::to_string(epsi)
+                                       + " useful=" + std::to_string(useful_support.size())
+                                       + " garbage=" + std::to_string(garbage_support.size())
+                                       + " disjoint=" + std::string(useful_garbage_disjoint ? "yes" : "no")
+                                       + " safety=" + std::string(safety.ok ? "yes" : "no")
+                                       + " source_idx=" + std::to_string(source_idx)
+                                       + " full_useful_max=" + std::to_string(htr_full_err.max_err);
+                        emit_alg1_row(htr_row);
+                        global_max_err = std::max(global_max_err, htr_err.max_err);
+                        global_min_margin = std::min(global_min_margin, half_gap - htr_err.max_err);
+                        if (!htr_pass) {
+                            msg_ok = false;
+                            if (tc.blocking) all_blocking_pass = false;
+                            if (first_fail.empty()) {
+                                std::ostringstream fs;
+                                fs << sel.name << " m=" << m << " stage=TruncRepeatStar_i" << i
+                                   << " r=" << ri << " beta=" << betai << " T=" << Ti
+                                   << " delta=" << sel.delta[i] << " epsilon=" << epsi
+                                   << " max_err=" << htr_err.max_err << " half_gap=" << half_gap
+                                   << " condition_margin=" << condition_margin
+                                   << " useful_garbage_disjoint=" << (useful_garbage_disjoint ? "yes" : "no")
+                                   << " safety_reason=" << safety.reject_reason;
+                                first_fail = fs.str();
+                            }
+                            break;
+                        }
+
+                        Alg1TraceRow div_row;
+                        div_row.case_name = sel.name; div_row.t = sel.t; div_row.K = sel.K;
+                        div_row.lut = lut.name; div_row.repeat = rep; div_row.message = m;
+                        div_row.stage = "HomDivRemRaw_i" + std::to_string(i);
+                        div_row.expected = phase_i;
+                        div_row.decoded_or_center = static_cast<double>(cq[dom_body]);
+                        div_row.half_gap = half_gap; div_row.margin = nm;
+                        div_row.status = "PASS";
+                        div_row.detail = "phase_from_key=" + std::to_string(phase_i)
+                                       + " crem_body=" + std::to_string(cr[dom_body]);
+                        emit_alg1_row(div_row);
+                        crem = cr; current_modulus = nm;
+
+                        // BlindRotateQuotient
+                        TRLWE<tarP> Cn;
+                        BlindRotateQuotient<brP>(Cn, cq, *bkfft, Cp);
+                        auto rotated_plain = negacyclic_mul_by_X_power(shifted_plain, -phase_i, static_cast<int64_t>(N));
+                        auto dec_br = decrypt_trlwe_body<tarP>(Cn, target_key);
+                        StageError br_err = compare_poly_to_plain_on_indices<tarP>(
+                            dec_br, rotated_plain, std::vector<int64_t>{0}, nullptr, half_gap);
+                        Alg1TraceRow br_row;
+                        br_row.case_name = sel.name; br_row.t = sel.t; br_row.K = sel.K;
+                        br_row.lut = lut.name; br_row.repeat = rep; br_row.message = m;
+                        br_row.stage = "BlindRotate_i" + std::to_string(i);
+                        br_row.expected = expected; br_row.decoded_or_center = phase_i;
+                        br_row.max_err = br_err.max_err; br_row.avg_err = br_err.avg_err;
+                        br_row.half_gap = half_gap; br_row.margin = half_gap - br_err.max_err;
+                        br_row.status = (br_row.margin > 0.0) ? "PASS" : "FAIL";
+                        br_row.detail = "sample_support=0";
+                        emit_alg1_row(br_row);
+                        global_max_err = std::max(global_max_err, br_err.max_err);
+                        global_min_margin = std::min(global_min_margin, br_row.margin);
+                        if (br_row.status != "PASS") {
+                            msg_ok = false;
+                            if (tc.blocking) all_blocking_pass = false;
+                            if (first_fail.empty()) {
+                                first_fail = sel.name + " m=" + std::to_string(m)
+                                           + " stage=BlindRotate_i" + std::to_string(i);
+                            }
+                            break;
+                        }
+                        Ci = Cn;
+                        plain_current = rotated_plain;
+                    }
+
+                    if (!msg_ok) {
+                        total_traces++;
+                        if (tc.blocking) all_blocking_pass = false;
+                        if (first_fail.empty()) first_fail = sel.name + " m=" + std::to_string(m);
+                        continue;
+                    }
+
+                    // Step 5: SampleExtract(CK, 0)
+                    TLWE<tarP> out;
+                    SampleExtractIndex<tarP>(out, Ci, 0);
+
+                    // Decrypt and decode
+                    uint32_t phase = decrypt_phase_tlwe<tarP>(out, target_key);
+                    int64_t decoded = decode_uint32_mod_t(phase, sel.t);
+                    uint32_t enc_expected = encode_uint32_mod_t(expected, sel.t);
+                    double err = torus_error_frac(phase, enc_expected);
+                    double margin = half_gap - err;
+
+                    global_max_err = std::max(global_max_err, err);
+                    global_min_margin = std::min(global_min_margin, margin);
+
+                    bool decode_ok = (decoded == expected);
+                    total_traces++;
+                    std::string final_status;
+                    if (decode_ok && margin > 0) {
+                        pass_traces++;
+                        final_status = "PASS";
+                    } else if (decode_ok) {
+                        final_status = "FAIL_SMALL_MARGIN";
+                        if (tc.blocking) all_blocking_pass = false;
+                        if (first_fail.empty()) {
+                            first_fail = sel.name + " m=" + std::to_string(m)
+                                       + " stage=final_decode small_margin";
+                        }
+                    } else {
+                        final_status = "FAIL";
+                        if (tc.blocking) all_blocking_pass = false;
+                        if (first_fail.empty()) {
+                            std::ostringstream fs;
+                            fs << sel.name << " m=" << m << " lut=" << lut.name
+                               << " decoded=" << decoded << " expected=" << expected
+                               << " err=" << err << " margin=" << margin;
+                            first_fail = fs.str();
+                        }
+                    }
+
+                    Alg1TraceRow row;
+                    row.case_name = sel.name; row.t = sel.t; row.K = sel.K;
+                    row.lut = lut.name; row.repeat = rep; row.message = m;
+                    row.stage = "final_decode";
+                    row.expected = expected;
+                    row.decoded_or_center = static_cast<double>(decoded);
+                    row.max_err = err; row.half_gap = half_gap; row.margin = margin;
+                    row.status = final_status;
+                    row.detail = "phase=0x" + ([&]{ std::ostringstream h; h << std::hex << phase; return h.str(); })();
+                    emit_alg1_row(row);
+                }
+            }
+        }
+    }
+
+    std::cout << "===== META_PBS_TRSTAR_ALG1_TRACE_TABLE_END =====" << std::endl;
+    std::cout << "  S11 total=" << total_traces << " pass=" << pass_traces
+              << " max_err=" << global_max_err << " min_margin=" << global_min_margin << std::endl;
+
+    g_alg1_trace_total = total_traces;
+    g_alg1_trace_pass_count = pass_traces;
+    g_alg1_trace_max_err = global_max_err;
+    g_alg1_trace_min_margin = global_min_margin;
+    g_alg1_trace_first_fail_detail = first_fail;
+    g_alg1_trace_pass = all_blocking_pass && (pass_traces == total_traces) && (total_traces > 0);
+
+    // Emit JSONL
+    {
+        std::ostringstream js;
+        js << "{\"kind\":\"trstar_alg1_trace\""
+           << ",\"total\":" << total_traces << ",\"pass_count\":" << pass_traces
+           << ",\"max_err\":" << global_max_err
+           << ",\"min_margin\":" << global_min_margin
+           << ",\"status\":\"" << (g_alg1_trace_pass ? "PASS" : "FAIL") << "\"";
+        if (!first_fail.empty())
+            js << ",\"first_fail_detail\":\"" << json_escape(first_fail) << "\"";
+        js << "}";
+        emit_trstar_jsonl(js.str());
+    }
+
+    if (!g_alg1_trace_pass) {
+        emit_trstar_debug_pack("TRSTAR_ALG1_TRACE_FAIL", first_fail);
+    }
+
+    std::cout << "  S11: " << (g_alg1_trace_pass ? "PASS" : "FAIL") << std::endl;
+    return g_alg1_trace_pass;
+}
+
 // ============= Star debug pack (M) =============
 static void emit_trstar_debug_pack(const std::string& stage, const std::string& msg = "") {
     std::cout << "===== META_PBS_TRSTAR_DEBUG_BEGIN =====" << std::endl;
@@ -9109,6 +9675,13 @@ static void emit_trstar_debug_pack(const std::string& stage, const std::string& 
                   << " plain_max=" << row.plain_max << " star_max=" << row.star_max
                   << " garbage_max=" << row.garbage_max
                   << " status=" << row.status << std::endl;
+    }
+    if (!g_star_selected.empty()) {
+        const auto& sel = g_star_selected.front();
+        std::cout << "star condition margins for " << sel.name << ":" << std::endl;
+        for (const auto& line : condition_margin_lines_star(sel, lvl1param::n)) {
+            std::cout << "  " << line << std::endl;
+        }
     }
     std::cout << "===== META_PBS_TRSTAR_DEBUG_END =====" << std::endl;
 }
@@ -9144,6 +9717,10 @@ static std::string classify_brmodswitch_grep() {
 
 static bool validate_trstar_jsonl_lines(std::string& detail) {
     std::set<std::string> have;
+    bool conclusion_seen = false;
+    bool conclusion_has_final_fields = false;
+    bool alg1_trace_seen = false;
+    bool alg1_trace_pass = false;
     int line_no = 0;
     for (const auto& line : g_trstar_jsonl_lines) {
         line_no++;
@@ -9163,7 +9740,24 @@ static bool validate_trstar_jsonl_lines(std::string& detail) {
             detail = "line " + std::to_string(line_no) + " has empty kind";
             return false;
         }
-        have.insert(line.substr(begin, end - begin));
+        std::string kind = line.substr(begin, end - begin);
+        have.insert(kind);
+        if (kind == "trstar_conclusion") {
+            conclusion_seen = true;
+            conclusion_has_final_fields =
+                line.find("\"final_exit_will_pass\":") != std::string::npos &&
+                line.find("\"star_hard_acceptance\":") != std::string::npos &&
+                line.find("\"star_exit_reason\":") != std::string::npos &&
+                line.find("\"jsonl_validation_pass\":") != std::string::npos;
+        } else if (kind == "trstar_alg1_trace") {
+            alg1_trace_seen = true;
+            if (line.find("\"status\":\"PASS\"") != std::string::npos) {
+                alg1_trace_pass = true;
+            } else {
+                detail = "trstar_alg1_trace status is not PASS";
+                return false;
+            }
+        }
     }
     std::vector<std::string> missing;
     for (const auto& kind : kTrStarRequiredKinds) {
@@ -9171,6 +9765,14 @@ static bool validate_trstar_jsonl_lines(std::string& detail) {
     }
     if (!missing.empty()) {
         detail = "missing kinds=" + join_vec(missing);
+        return false;
+    }
+    if (!conclusion_seen || !conclusion_has_final_fields) {
+        detail = "trstar_conclusion missing final acceptance fields";
+        return false;
+    }
+    if (!alg1_trace_seen || !alg1_trace_pass) {
+        detail = "trstar_alg1_trace missing PASS row";
         return false;
     }
     detail = "ok rows=" + std::to_string(g_trstar_jsonl_lines.size());
@@ -9181,7 +9783,16 @@ static void write_star_report_and_jsonl(bool star_ok,
                                         bool plain_required_ok,
                                         bool plain_required_encrypted_ok,
                                         bool small_matrix_ok,
-                                        bool sign_ok)
+                                        bool sign_ok,
+                                        bool star_hard_acceptance_pre_jsonl,
+                                        const std::string& star_exit_reason,
+                                        bool forced_failure_injected,
+                                        bool t64_required_pass,
+                                        bool htr_useful_support_pass,
+                                        bool garbage_safety_pass,
+                                        bool s5a_garbage_safety_pass,
+                                        bool s5b_adversarial_garbage_pass,
+                                        bool alg1_trace_pass)
 {
     std::filesystem::create_directories("experimental/results");
     const std::string report_path = "experimental/results/meta_pbs_truncrepeat_star_report.md";
@@ -9207,11 +9818,12 @@ static void write_star_report_and_jsonl(bool star_ok,
     double avg_time_ratio = (star_ms_sum > 0) ? plain_ms_sum / star_ms_sum : 0.0;
 
     std::string brmod = classify_brmodswitch_grep();
-
-	    // Conclusion JSONL row
-	    {
-	        std::ostringstream js;
-	        js << "{\"kind\":\"trstar_conclusion\","
+    auto make_conclusion_json = [&](bool final_exit_will_pass,
+                                    bool star_hard_acceptance,
+                                    const std::string& final_exit_reason,
+                                    bool jsonl_validation_pass) {
+        std::ostringstream js;
+        js << "{\"kind\":\"trstar_conclusion\","
            << "\"plain_required_ok\":" << (plain_required_ok ? "true" : "false")
            << ",\"plain_required_encrypted_ok\":" << (plain_required_encrypted_ok ? "true" : "false")
            << ",\"small_matrix_ok\":" << (small_matrix_ok ? "true" : "false")
@@ -9230,11 +9842,30 @@ static void write_star_report_and_jsonl(bool star_ok,
            << ",\"best_t256_star\":"  << g_star_encrypted.best_t256_star
            << ",\"avg_time_ratio_plain_over_star\":" << avg_time_ratio
            << ",\"min_key_count_ratio_blocks_over_N\":" << key_count_min_ratio
-           << ",\"brmodswitch_grep\":\"" << brmod << "\","
-	           << "\"star_ok\":" << (star_ok ? "true" : "false") << "}";
-	        emit_trstar_jsonl(js.str());
-	    }
-	    {
+           << ",\"brmodswitch_grep\":\"" << brmod << "\""
+           << ",\"star_ok\":" << (star_ok ? "true" : "false")
+           << ",\"final_exit_will_pass\":" << (final_exit_will_pass ? "true" : "false")
+           << ",\"star_hard_acceptance\":" << (star_hard_acceptance ? "true" : "false")
+           << ",\"star_exit_reason\":\"" << json_escape(final_exit_reason) << "\""
+           << ",\"forced_failure_injected\":" << (forced_failure_injected ? "true" : "false")
+           << ",\"t64_required_pass\":" << (t64_required_pass ? "true" : "false")
+           << ",\"htr_useful_support_pass\":" << (htr_useful_support_pass ? "true" : "false")
+           << ",\"garbage_safety_pass\":" << (garbage_safety_pass ? "true" : "false")
+           << ",\"s5a_garbage_safety_pass\":" << (s5a_garbage_safety_pass ? "true" : "false")
+           << ",\"s5b_adversarial_garbage_pass\":" << (s5b_adversarial_garbage_pass ? "true" : "false")
+           << ",\"alg1_trace_pass\":" << (alg1_trace_pass ? "true" : "false")
+           << ",\"jsonl_validation_pass\":" << (jsonl_validation_pass ? "true" : "false")
+           << "}";
+        return js.str();
+    };
+
+    size_t conclusion_index = g_trstar_jsonl_lines.size();
+    g_trstar_jsonl_lines.push_back(
+        make_conclusion_json(star_hard_acceptance_pre_jsonl,
+                             star_hard_acceptance_pre_jsonl,
+                             star_exit_reason,
+                             false));
+    {
 	        std::ostringstream js;
 	        js << "{\"kind\":\"trstar_final_recommendation\","
 	           << "\"t256_focused_best_status\":\"" << g_t256_final.best_status << "\","
@@ -9266,11 +9897,17 @@ static void write_star_report_and_jsonl(bool star_ok,
         emit_trstar_jsonl(js.str());
     }
 
-	    std::string jsonl_validation_detail;
-	    bool jsonl_validation_ok = validate_trstar_jsonl_lines(jsonl_validation_detail);
-	    g_trstar_jsonl_validation_ok = jsonl_validation_ok;
-	    g_trstar_jsonl_validation_detail = jsonl_validation_detail;
-	    std::cout << "trstar_jsonl_validation="
+    std::string jsonl_validation_detail;
+    bool jsonl_validation_ok = validate_trstar_jsonl_lines(jsonl_validation_detail);
+    g_trstar_jsonl_validation_ok = jsonl_validation_ok;
+    g_trstar_jsonl_validation_detail = jsonl_validation_detail;
+    bool final_exit_will_pass = star_hard_acceptance_pre_jsonl && jsonl_validation_ok;
+    std::string final_exit_reason = star_exit_reason;
+    if (!jsonl_validation_ok && final_exit_reason == "PASS") final_exit_reason = "jsonl_validation_fail";
+    g_trstar_jsonl_lines[conclusion_index] =
+        make_conclusion_json(final_exit_will_pass, final_exit_will_pass,
+                             final_exit_reason, jsonl_validation_ok);
+    std::cout << "trstar_jsonl_validation="
               << (jsonl_validation_ok ? "pass " : "fail ")
               << jsonl_validation_detail << std::endl;
 
@@ -9309,9 +9946,47 @@ static void write_star_report_and_jsonl(bool star_ok,
 	    report << "- S4 encrypted MetaPBS plain-vs-star same-key comparison.\n\n";
 	    report << "- S6 t256 Star stage attribution.\n";
 	    report << "- S7 measured-noise t256 candidate selector.\n";
-	    report << "- S8 focused t256 encrypted sweep.\n";
+    report << "- S8 focused t256 encrypted sweep.\n";
     report << "- S9 controlled low-noise Star experiment (skipped unless `META_PBS_TRSTAR_LOW_NOISE=1`).\n";
     report << "- S10 true uint64-domain K1 Star path (skipped unless `META_PBS_TRUE_UINT64_STAR=1`).\n\n";
+    report << "## Strict Star Acceptance\n\n";
+    report << "| check | status |\n";
+    report << "|---|---|\n";
+    report << "| star_ok | " << (star_ok ? "PASS" : "FAIL") << " |\n";
+    report << "| required_ok | " << (plain_required_ok ? "PASS" : "FAIL") << " |\n";
+    report << "| required_encrypted_ok | " << (plain_required_encrypted_ok ? "PASS" : "FAIL") << " |\n";
+    report << "| small_matrix_ok | " << (small_matrix_ok ? "PASS" : "FAIL") << " |\n";
+    report << "| sign_ok | " << (sign_ok ? "PASS" : "FAIL") << " |\n";
+    report << "| t64_required_pass | " << (t64_required_pass ? "PASS" : "FAIL") << " |\n";
+    report << "| htr_useful_support_pass | " << (htr_useful_support_pass ? "PASS" : "FAIL") << " |\n";
+    report << "| garbage_safety_pass | " << (garbage_safety_pass ? "PASS" : "FAIL") << " |\n";
+    report << "| alg1_trace_pass | " << (alg1_trace_pass ? "PASS" : "FAIL") << " |\n";
+    report << "| jsonl_validation_pass | " << (jsonl_validation_ok ? "PASS" : "FAIL") << " |\n";
+    report << "| final_exit_will_pass | " << (final_exit_will_pass ? "PASS" : "FAIL") << " |\n";
+    report << "| final_exit_reason | " << final_exit_reason << " |\n\n";
+
+    report << "## Algorithm 1 Trace\n\n";
+    const Alg1TraceRow* worst_alg1 = nullptr;
+    for (const auto& row : g_alg1_trace_rows) {
+        if (worst_alg1 == nullptr || row.max_err > worst_alg1->max_err) worst_alg1 = &row;
+    }
+    report << "- pass_count/total: " << g_alg1_trace_pass_count << "/" << g_alg1_trace_total << ".\n";
+    report << "- max_err: " << g_alg1_trace_max_err << ".\n";
+    report << "- half_gap: " << (worst_alg1 ? worst_alg1->half_gap : 0.0) << ".\n";
+    report << "- min_margin: " << g_alg1_trace_min_margin << ".\n";
+    report << "- worst_message: " << (worst_alg1 ? std::to_string(worst_alg1->message) : "none") << ".\n";
+    report << "- worst_stage: " << (worst_alg1 ? worst_alg1->stage : "none") << ".\n";
+    report << "- first_fail_detail: " << (g_alg1_trace_first_fail_detail.empty() ? "none" : g_alg1_trace_first_fail_detail) << ".\n\n";
+
+    report << "## Star Condition Margins\n\n";
+    for (const auto& s : g_star_selected) {
+        report << "### " << s.name << " t=" << s.t << "\n\n";
+        for (const auto& line : condition_margin_lines_star(s, lvl1param::n)) {
+            report << "- " << line << "\n";
+        }
+        report << "\n";
+    }
+
     report << "## HTR Comparison Summary\n\n";
     report << "| T | beta | eps | pattern | repeats | blocks | plain_max | star_max | p50 | p90 | plain_ms | star_ms | key_ratio | time_ratio | noise_ratio | garbage_max | status |\n";
     report << "|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|\n";
@@ -9680,7 +10355,16 @@ static void write_star_report_and_jsonl(bool star_ok,
 static void print_star_acceptance_block(bool plain_required_ok,
                                         bool plain_required_encrypted_ok,
                                         bool small_matrix_ok,
-                                        bool sign_ok)
+                                        bool sign_ok,
+                                        bool star_hard_acceptance,
+                                        const std::string& star_exit_reason,
+                                        bool forced_failure_injected,
+                                        bool t64_required_pass,
+                                        bool htr_useful_support_pass,
+                                        bool garbage_safety_pass,
+                                        bool s5a_garbage_safety_pass,
+                                        bool s5b_adversarial_garbage_pass,
+                                        bool alg1_trace_pass)
 {
     std::string brmod = classify_brmodswitch_grep();
     auto pf = [](bool b){ return b ? "pass" : "fail"; };
@@ -9705,15 +10389,31 @@ static void print_star_acceptance_block(bool plain_required_ok,
     std::cout << "star_compile=pass" << std::endl;
     std::cout << "api_arbitrary_polynomial_trgsw=available" << std::endl;
     std::cout << "small_matrix_oracle=" << pf(small_matrix_ok) << std::endl;
-    std::cout << "htr_star_useful_support=" << pf(g_htr_star_useful_support_ok) << std::endl;
-    std::cout << "garbage_safety=" << pf(g_star_garbage_state.t64_safe) << std::endl;
+    std::cout << "htr_star_useful_support=" << pf(htr_useful_support_pass) << std::endl;
+    std::cout << "s5a_garbage_safety=" << pf(s5a_garbage_safety_pass) << std::endl;
+    std::cout << "s5b_adversarial_garbage=" << pf(s5b_adversarial_garbage_pass) << std::endl;
+    std::cout << "garbage_safety=" << pf(garbage_safety_pass) << std::endl;
+    std::cout << "t64_required_pass=" << pf(t64_required_pass) << std::endl;
     std::cout << "t64_star_encrypted=" << pf(g_star_encrypted.t64_pass) << std::endl;
+    std::cout << "t64_total=" << g_star_encrypted.t64_total << std::endl;
+    std::cout << "t64_min_margin=" << g_star_encrypted.t64_min_margin << std::endl;
     std::cout << "t128_star_encrypted=" << pf_diag(g_star_encrypted.t128_seen, g_star_encrypted.t128_pass) << std::endl;
     std::cout << "t256_star_encrypted=" << pf_diag(g_star_encrypted.t256_seen, g_star_encrypted.t256_pass) << std::endl;
     std::cout << "best_t128_plain_max_err=" << g_star_encrypted.best_t128_plain << std::endl;
     std::cout << "best_t128_star_max_err="  << g_star_encrypted.best_t128_star << std::endl;
     std::cout << "best_t256_plain_max_err=" << g_star_encrypted.best_t256_plain << std::endl;
     std::cout << "best_t256_star_max_err="  << g_star_encrypted.best_t256_star << std::endl;
+    std::cout << "alg1_trace_pass=" << pf(alg1_trace_pass) << std::endl;
+    std::cout << "alg1_trace_total=" << g_alg1_trace_total << std::endl;
+    std::cout << "alg1_trace_pass_count=" << g_alg1_trace_pass_count << std::endl;
+    std::cout << "alg1_trace_max_err=" << g_alg1_trace_max_err << std::endl;
+    std::cout << "alg1_trace_min_margin=" << g_alg1_trace_min_margin << std::endl;
+    std::cout << "jsonl_validation_pass=" << pf(g_trstar_jsonl_validation_ok) << std::endl;
+    std::cout << "forced_failure_injected=" << (forced_failure_injected ? "true" : "false") << std::endl;
+    std::cout << "star_hard_acceptance=" << pf(star_hard_acceptance) << std::endl;
+    std::cout << "final_exit_will_pass=" << pf(star_hard_acceptance) << std::endl;
+    std::cout << "star_exit_reason=" << star_exit_reason << std::endl;
+    std::cout << "encrypted_threading=disabled_due_to_tfhepp_fft_or_key_thread_safety" << std::endl;
     std::cout << "star_key_count_reduction=" << key_red.str() << std::endl;
     std::cout << "star_time_reduction=" << time_red.str() << std::endl;
     std::cout << "report_path=experimental/results/meta_pbs_truncrepeat_star_report.md" << std::endl;
@@ -9867,6 +10567,8 @@ int main() {
     star_stage("S8 t256 focused star sweep", test_t256_star_focused_sweep);
     star_stage("S9 t256 low-noise star", test_t256_star_low_noise);
     star_stage("S10 true uint64 K1 star", test_true_uint64_star_k1);
+    // S11 Algorithm 1 + TruncRepeat* step trace
+    star_stage("S11 star Algorithm-1 TruncRepeat* trace", test_star_algorithm1_truncrepeat_trace);
     // S10b/c/d/e/f -- diagnostic drivers (Tasks 1, 2, 4, 5, 6). Each is gated by its own
     // env flag and silently skipped otherwise; they do not feed the legacy classification.
     using brP_diag = lvl22param;
@@ -9881,8 +10583,49 @@ int main() {
     // silently skipped otherwise; emit_round2_final_decision always runs at the end so the
     // selected_true_uint64_candidate / final_sla kinds are present even when no driver runs.
     run_round2_drivers_and_emit<brP_diag>();
+
+    // ===== Failure injection (Task 2) =====
+    bool forced_failure_injected = env_flag_enabled("META_PBS_TRSTAR_INJECT_FAIL");
+    if (forced_failure_injected) {
+        std::cout << "\n===== TRUNC_REPEAT_STAR_FORCED_FAILURE_INJECTED =====" << std::endl;
+        std::ostringstream js;
+        js << "{\"kind\":\"trstar_forced_failure_probe\","
+           << "\"injected\":true,\"reason\":\"META_PBS_TRSTAR_INJECT_FAIL env set\"}";
+        emit_trstar_jsonl(js.str());
+        star_ok = false;
+    }
+
     std::cout << "===== TRUNC_REPEAT_STAR_STATUS: " << (star_ok ? "PASS" : "FAIL") << " =====" << std::endl;
     if (!star_ok) emit_trstar_debug_pack("TRUNC_REPEAT_STAR_STATUS_FAIL");
+
+    // ===== Star hard acceptance (Task 1) =====
+    bool s5a_garbage_safety_pass = g_star_garbage_state.t64_safe;
+    bool s5b_adversarial_garbage_pass = g_s5b_adversarial_ok;
+    bool garbage_safety_pass = s5a_garbage_safety_pass && s5b_adversarial_garbage_pass;
+    bool t64_required_pass = g_star_encrypted.t64_pass
+                          && g_star_encrypted.t64_total > 0
+                          && g_star_encrypted.t64_min_margin > 0;
+    bool htr_useful_support_pass = g_htr_star_useful_support_ok;
+    bool alg1_trace_pass = g_alg1_trace_pass;
+
+    // star_hard_acceptance is computed BEFORE jsonl validation (two-stage)
+    bool star_hard_acceptance_pre_jsonl = star_ok && required_ok && g_required_encrypted_ok
+        && small_matrix_ok && sign_ok
+        && t64_required_pass && htr_useful_support_pass
+        && garbage_safety_pass && alg1_trace_pass
+        && !forced_failure_injected;
+
+    std::string star_exit_reason = "PASS";
+    if (forced_failure_injected) star_exit_reason = "forced_failure_injected";
+    else if (!star_ok) star_exit_reason = "star_ok_false";
+    else if (!required_ok) star_exit_reason = "required_ok_false";
+    else if (!g_required_encrypted_ok) star_exit_reason = "required_encrypted_ok_false";
+    else if (!small_matrix_ok) star_exit_reason = "small_matrix_ok_false";
+    else if (!sign_ok) star_exit_reason = "sign_ok_false";
+    else if (!t64_required_pass) star_exit_reason = "t64_required_pass_false";
+    else if (!htr_useful_support_pass) star_exit_reason = "htr_useful_support_pass_false";
+    else if (!garbage_safety_pass) star_exit_reason = "garbage_safety_pass_false";
+    else if (!alg1_trace_pass) star_exit_reason = "alg1_trace_pass_false";
 #endif
 
     print_timing_table();
@@ -9916,15 +10659,55 @@ int main() {
     std::cout << "===== FINAL_META_PBS_PLAIN_TRUNCREPEAT_DELIVERABLES_END =====" << std::endl;
 
 #ifdef META_PBS_ENABLE_TRUNC_REPEAT_STAR_EXPERIMENT
-    write_star_report_and_jsonl(star_ok, required_ok, g_required_encrypted_ok, small_matrix_ok, sign_ok);
-    print_star_acceptance_block(required_ok, g_required_encrypted_ok, small_matrix_ok, sign_ok);
-    print_t256_next_results_block();
-#endif
+    // Two-stage JSONL conclusion: write provisional, validate, rewrite final
+    write_star_report_and_jsonl(star_ok, required_ok, g_required_encrypted_ok,
+                                small_matrix_ok, sign_ok,
+                                star_hard_acceptance_pre_jsonl,
+                                star_exit_reason, forced_failure_injected,
+                                t64_required_pass, htr_useful_support_pass,
+                                garbage_safety_pass, s5a_garbage_safety_pass,
+                                s5b_adversarial_garbage_pass, alg1_trace_pass);
 
+    // Final star_hard_acceptance includes JSONL validation
+    bool star_hard_acceptance = star_hard_acceptance_pre_jsonl && g_trstar_jsonl_validation_ok;
+    if (!g_trstar_jsonl_validation_ok && star_exit_reason == "PASS")
+        star_exit_reason = "jsonl_validation_fail";
+
+    print_star_acceptance_block(required_ok, g_required_encrypted_ok, small_matrix_ok, sign_ok,
+                                star_hard_acceptance, star_exit_reason, forced_failure_injected,
+                                t64_required_pass, htr_useful_support_pass,
+                                garbage_safety_pass, s5a_garbage_safety_pass,
+                                s5b_adversarial_garbage_pass, alg1_trace_pass);
+    print_t256_next_results_block();
+
+    // ===== Strict exit code (Task 1) =====
+    // Star build: star_hard_acceptance must be true for exit 0
+    if (!star_hard_acceptance) {
+        std::cout << "\n===== STAR HARD ACCEPTANCE: FAIL =====" << std::endl;
+        std::cout << "star_exit_reason=" << star_exit_reason << std::endl;
+        std::cout << "star_ok=" << (star_ok ? "true" : "false") << std::endl;
+        std::cout << "required_ok=" << (required_ok ? "true" : "false") << std::endl;
+        std::cout << "required_encrypted_ok=" << (g_required_encrypted_ok ? "true" : "false") << std::endl;
+        std::cout << "small_matrix_ok=" << (small_matrix_ok ? "true" : "false") << std::endl;
+        std::cout << "sign_ok=" << (sign_ok ? "true" : "false") << std::endl;
+        std::cout << "t64_required_pass=" << (t64_required_pass ? "true" : "false") << std::endl;
+        std::cout << "htr_useful_support_pass=" << (htr_useful_support_pass ? "true" : "false") << std::endl;
+        std::cout << "garbage_safety_pass=" << (garbage_safety_pass ? "true" : "false") << std::endl;
+        std::cout << "alg1_trace_pass=" << (alg1_trace_pass ? "true" : "false") << std::endl;
+        std::cout << "jsonl_validation_pass=" << (g_trstar_jsonl_validation_ok ? "true" : "false") << std::endl;
+        std::cout << "forced_failure_injected=" << (forced_failure_injected ? "true" : "false") << std::endl;
+        std::cout << "===== STAR HARD ACCEPTANCE END =====" << std::endl;
+        return 1;
+    }
+    std::cout << "\n===== STAR HARD ACCEPTANCE: PASS =====" << std::endl;
+    return 0;
+#else
+    // Non-star build: only check plain required tests
     if (!required_ok || !g_required_encrypted_ok) {
         std::cout << "\n===== REQUIRED ENCRYPTED TESTS FAILED =====" << std::endl;
         return 1;
     }
     std::cout << "\n===== ALL REQUIRED TESTS PASSED =====" << std::endl;
     return 0;
+#endif
 }

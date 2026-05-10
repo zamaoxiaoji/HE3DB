@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(META_PBS_FAST=1 META_PBS_TRUE_UINT64_STAR=1 META_PBS_TRUE_UINT64_PROMOTE_REPLICATE=1 META_PBS_TRUE_UINT64_FAIL_REPLAY=1 META_PBS_TRUE_UINT64_REPEAT_KEYS=2 META_PBS_PROMOTE_REPLICATES=1 META_PBS_THREADS=4 META_PBS_PARALLEL_MODE=threads META_PBS_TRUE_UINT64_FAIL_REPLAY_TRIALS=4 ./thirdparty/TFHEpp/build/test/meta_pbs_truncrepeat)",
+      "Bash(echo \"exit=$?\")",
+      "Bash(awk '/META_PBS_TRUE_UINT64_PROMOTE_REPLICATE_TABLE =====/,/META_PBS_TRUE_UINT64_PROMOTE_AGGREGATE_TABLE_END =====/' experimental/results/round2_logs/smoke_promote.stdout)",
+      "Bash(dpkg -l)",
+      "Bash(sudo apt-get install -y poppler-utils)",
+      "Bash(python3 -c \"import pypdf\")",
+      "Bash(python3 -c \"import PyPDF2\")",
+      "Bash(python3 -c \"import pdfminer\")",
+      "Bash(pip3 list *)",
+      "Bash(python3 -c ' *)",
+      "Bash(awk '/========== PAGE/{p=$3+0} /\\(^|[^a-zA-Z]\\)\\(Algorithm|Theorem|Lemma|Corollary|Construction|Definition|Proposition\\) [0-9]+/ {print \"p\"p, $0}' /tmp/metapbs.txt)",
+      "Bash(awk '/========== PAGE 12/,/========== PAGE 14/' /tmp/metapbs.txt)"
+    ]
+  }
+}

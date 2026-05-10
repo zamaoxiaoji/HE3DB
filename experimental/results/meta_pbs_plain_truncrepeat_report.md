@@ -4,15 +4,16 @@
 
 ```text
 git rev-parse HEAD:
-1d8d7827baf32b4094b7547aeeaa9faf59253b26
+2b27696a2f39f1f7b47983f7ebe7ab7702602308
 git status --short:
- M .gitignore
- M test/comparison_test.cpp
- M thirdparty/TFHEpp/CMakeLists.txt
-?? Meta-PBS.pdf
-?? experimental/
-?? thirdparty/TFHEpp/include/metapbs_truncrepeat.hpp
-?? thirdparty/TFHEpp/test/meta_pbs_truncrepeat.cpp
+ M experimental/results/meta_pbs_plain_truncrepeat_report.md
+ M experimental/results/meta_pbs_plain_truncrepeat_summary.jsonl
+ M experimental/results/meta_pbs_truncrepeat_star_report.md
+ M experimental/results/meta_pbs_truncrepeat_star_summary.jsonl
+ M thirdparty/TFHEpp/test/meta_pbs_truncrepeat.cpp
+?? .claude/
+?? experimental/results/round2_logs/
+?? experimental/results/trstar_freeze_jsonl_validation.txt
 BRModSwitch grep:
 thirdparty/TFHEpp/include/metapbs_truncrepeat.hpp:239:// BRModSwitch. It directly consumes integer quotient vectors from HomDivRem.
 ```
@@ -35,9 +36,9 @@ thirdparty/TFHEpp/include/metapbs_truncrepeat.hpp:239:// BRModSwitch. It directl
 
 | t | case | K | r | beta | T | delta | status | max_err | half_gap | reason |
 |---|---|---|---|---|---|---|---|---:|---:|---|
-|64|search_t64_rank0|1|{32,64}|{2}|{32}|{16,16}|PASS_SAFE|0.00485081|0.00781250|encrypted_pass_safe|
-|128|search_t128_rank0|1|{16,64}|{4}|{24}|{16,16}|FAIL_NOISE_MARGIN|0.00530087|0.00390625|lowest_observed_noise_margin_failure|
-|256|search_t256_rank0|1|{8,64}|{8}|{20}|{16,16}|FAIL_NOISE_MARGIN|0.00506586|0.00195312|lowest_observed_noise_margin_failure|
+|64|search_t64_rank0|1|{32,64}|{2}|{32}|{16,16}|PASS_SAFE|0.00540271|0.00781250|encrypted_pass_safe|
+|128|search_t128_rank0|1|{16,64}|{4}|{24}|{16,16}|PASS_BUT_MARGIN_SMALL|0.00376366|0.00390625|encrypted_pass_small_margin|
+|256|search_t256_rank0|1|{8,64}|{8}|{20}|{16,16}|FAIL_NOISE_MARGIN|0.00335545|0.00195312|lowest_observed_noise_margin_failure|
 |512|search_t512_rank0|1|{4,64}|{16}|{18}|{16,16}|PLAINTEXT_ONLY|0.00000000|0.00097656|plaintext_selected_high_precision_noise_limited|
 |1024|search_t1024_rank0|2|{2,16,128}|{8,8}|{25,40}|{24,32,48}|PLAINTEXT_ONLY|0.00000000|0.00048828|plaintext_selected_high_precision_noise_limited|
 |2048|search_t2048_rank0|2|{1,16,128}|{16,8}|{24,40}|{24,32,48}|PLAINTEXT_ONLY|0.00000000|0.00024414|plaintext_selected_high_precision_noise_limited|
@@ -46,9 +47,9 @@ thirdparty/TFHEpp/include/metapbs_truncrepeat.hpp:239:// BRModSwitch. It directl
 
 | t | selected case | classification | max_err | half_gap | note |
 |---|---|---|---:|---:|---|
-|64|search_t64_rank0|STABLE_REQUIRED_PASS|0.00485081|0.00781250|selected t64 encrypted identity/random passed repeated-key evaluation|
-|128|search_t128_rank0|NOISE_LIMITED|0.00530087|0.00390625|plaintext oracle passes but encrypted max error crosses half decode gap|
-|256|search_t256_rank0|NOISE_LIMITED|0.00506586|0.00195312|plaintext oracle passes but encrypted max error crosses half decode gap|
+|64|search_t64_rank0|STABLE_REQUIRED_PASS|0.00540271|0.00781250|selected t64 encrypted identity/random passed repeated-key evaluation|
+|128|search_t128_rank0|MARGINAL_PASS|0.00376366|0.00390625|encrypted candidate passes but margin is below 25 percent of half gap|
+|256|search_t256_rank0|NOISE_LIMITED|0.00335545|0.00195312|plaintext oracle passes but encrypted max error crosses half decode gap|
 |512|search_t512_rank0|PLAINTEXT_ONLY|0.00000000|0.00097656|plaintext oracle passes; encrypted diagnostics are not required under lvl01|
 |1024|search_t1024_rank0|PLAINTEXT_ONLY|0.00000000|0.00048828|plaintext oracle passes; encrypted diagnostics are not required under lvl01|
 |2048|search_t2048_rank0|PLAINTEXT_ONLY|0.00000000|0.00024414|plaintext oracle passes; encrypted diagnostics are not required under lvl01|
