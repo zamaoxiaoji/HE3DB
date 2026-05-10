@@ -17,9 +17,19 @@ option(ENABLE_TEST "Build tests" OFF)
 option(ENABLE_BENCHMARK "Build benchmarks" OFF)
 option(ENABLE_TUTORIAL "Build tutorial" OFF)
 option (USE_PERF "Use Google Profiler" OFF)
+option(META_PBS_ENABLE_LVL02_EXPERIMENT "Enable compile-gated Meta-PBS lvl02 experiment tests" OFF)
+option(META_PBS_ENABLE_TRUNC_REPEAT_STAR_EXPERIMENT "Enable compile-gated TruncRepeat* experiment" OFF)
 
 if(USE_RANDEN)
   add_compile_definitions(USE_RANDEN)
+endif()
+
+if(META_PBS_ENABLE_LVL02_EXPERIMENT)
+  add_compile_definitions(META_PBS_ENABLE_LVL02_EXPERIMENT)
+endif()
+
+if(META_PBS_ENABLE_TRUNC_REPEAT_STAR_EXPERIMENT)
+  add_compile_definitions(META_PBS_ENABLE_TRUNC_REPEAT_STAR_EXPERIMENT)
 endif()
 
 if(USE_80BIT_SECURITY)

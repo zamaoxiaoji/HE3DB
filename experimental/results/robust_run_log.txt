@@ -1,0 +1,2114 @@
+===== META-PBS PARAM SWEEP TEST SUITE =====
+BRModSwitch guard: run grep -R BRModSwitch include src test before trusting this test.
+Full guard command: grep -R "BRModSwitch" -n thirdparty/TFHEpp/include thirdparty/TFHEpp/src thirdparty/TFHEpp/test || true
+META_PBS_REPEAT_KEYS policy: t64/t128 default=3, t256+ default=1, env override=unset
+META_PBS_RUN_HIGH_PRECISION_DIAGNOSTIC=0
+META_PBS_TRUE_UINT64_STAR=1 META_PBS_TRUE_UINT64_REPEAT_KEYS=5
+
+===== META_PBS_PARAM_SEARCH_TABLE =====
+t,candidate,K,r,beta,T,delta,structural_ok,score,final_margin
+64,search_t64_rank0,1,{32,64},{2},{32},{16,16},true,185,31
+64,search_t64_rank1,1,{32,64},{2},{32},{16,24},true,185,15
+64,search_t64_rank2,1,{32,64},{2},{36},{16,16},true,193,31
+64,search_t64_rank3,1,{32,64},{2},{36},{16,24},true,193,15
+64,search_t64_rank4,1,{32,64},{2},{40},{16,16},true,201,31
+64,search_t64_rank5,1,{32,64},{2},{40},{24,16},true,201,31
+64,search_t64_rank6,1,{32,64},{2},{40},{16,24},true,201,15
+64,search_t64_rank7,1,{32,64},{2},{40},{24,24},true,201,15
+64,search_t64_rank8,2,{32,64,128},{2,2},{40,64},{24,32,48},true,450,31
+64,search_t64_rank9,3,{32,64,128,256},{2,2,2},{40,64,104},{24,32,40,48},true,779,159
+128,search_t128_rank0,1,{16,64},{4},{24},{16,16},true,189,31
+128,search_t128_rank1,1,{16,64},{4},{24},{16,24},true,189,15
+128,search_t128_rank2,1,{16,64},{4},{28},{16,16},true,197,31
+128,search_t128_rank3,1,{16,64},{4},{28},{16,24},true,197,15
+128,search_t128_rank4,1,{16,64},{4},{32},{16,16},true,205,31
+128,search_t128_rank5,1,{16,64},{4},{32},{24,16},true,205,31
+128,search_t128_rank6,1,{16,64},{4},{32},{16,24},true,205,15
+128,search_t128_rank7,1,{16,64},{4},{32},{24,24},true,205,15
+128,search_t128_rank8,2,{16,32,128},{2,4},{32,48},{24,32,48},true,422,31
+128,search_t128_rank9,3,{16,32,64,128},{2,2,2},{32,48,72},{24,32,40,48},true,667,31
+256,search_t256_rank0,1,{8,64},{8},{20},{16,16},true,221,31
+256,search_t256_rank1,1,{8,64},{8},{20},{16,24},true,221,15
+256,search_t256_rank2,1,{8,64},{8},{24},{16,16},true,229,31
+256,search_t256_rank3,1,{8,64},{8},{24},{16,24},true,229,15
+256,search_t256_rank4,1,{8,64},{8},{28},{16,16},true,237,31
+256,search_t256_rank5,1,{8,64},{8},{28},{24,16},true,237,31
+256,search_t256_rank6,1,{8,64},{8},{28},{16,24},true,237,15
+256,search_t256_rank7,1,{8,64},{8},{28},{24,24},true,237,15
+256,search_t256_rank8,2,{8,32,128},{4,4},{28,48},{24,32,48},true,434,31
+256,search_t256_rank9,3,{8,16,32,128},{2,2,4},{28,40,56},{24,32,40,48},true,631,31
+512,search_t512_rank0,1,{4,64},{16},{18},{16,16},true,297,31
+512,search_t512_rank1,1,{4,64},{16},{18},{16,24},true,297,15
+512,search_t512_rank2,1,{4,64},{16},{22},{16,16},true,305,31
+512,search_t512_rank3,1,{4,64},{16},{22},{16,24},true,305,15
+512,search_t512_rank4,1,{4,64},{16},{26},{16,16},true,313,31
+512,search_t512_rank5,1,{4,64},{16},{26},{24,16},true,313,31
+512,search_t512_rank6,1,{4,64},{16},{26},{16,24},true,313,15
+512,search_t512_rank7,1,{4,64},{16},{26},{24,24},true,313,15
+512,search_t512_rank8,2,{4,16,128},{4,8},{26,40},{24,32,48},true,454,31
+512,search_t512_rank9,3,{4,8,32,128},{2,4,4},{26,36,56},{24,32,40,48},true,639,31
+1024,search_t1024_rank0,2,{2,16,128},{8,8},{25,40},{24,32,48},true,492,31
+1024,search_t1024_rank1,2,{2,16,128},{8,8},{25,44},{24,32,48},true,500,31
+1024,search_t1024_rank2,2,{2,16,128},{8,8},{29,40},{24,32,48},true,500,31
+1024,search_t1024_rank3,2,{2,16,128},{8,8},{25,48},{24,32,48},true,508,31
+1024,search_t1024_rank4,2,{2,16,128},{8,8},{25,48},{24,40,48},true,508,31
+1024,search_t1024_rank5,2,{2,16,128},{8,8},{29,44},{24,32,48},true,508,31
+1024,search_t1024_rank6,2,{2,16,128},{8,8},{33,40},{24,32,48},true,508,31
+1024,search_t1024_rank7,2,{2,16,128},{8,8},{25,52},{24,40,48},true,516,31
+1024,search_t1024_rank8,2,{2,16,128},{8,8},{29,48},{24,32,48},true,516,31
+1024,search_t1024_rank9,3,{2,4,16,128},{2,4,8},{25,34,48},{24,32,40,48},true,657,31
+2048,search_t2048_rank0,2,{1,16,128},{16,8},{24,40},{24,32,48},true,570,31
+2048,search_t2048_rank1,2,{1,16,128},{16,8},{24,44},{24,32,48},true,578,31
+2048,search_t2048_rank2,2,{1,16,128},{16,8},{28,40},{24,32,48},true,578,31
+2048,search_t2048_rank3,2,{1,16,128},{16,8},{24,48},{24,32,48},true,586,31
+2048,search_t2048_rank4,2,{1,16,128},{16,8},{24,48},{24,40,48},true,586,31
+2048,search_t2048_rank5,2,{1,16,128},{16,8},{28,44},{24,32,48},true,586,31
+2048,search_t2048_rank6,2,{1,16,128},{16,8},{24,52},{24,40,48},true,594,31
+2048,search_t2048_rank7,2,{1,16,128},{16,8},{28,48},{24,32,48},true,594,31
+2048,search_t2048_rank8,2,{1,16,128},{16,8},{28,48},{24,40,48},true,594,31
+2048,search_t2048_rank9,3,{1,4,16,128},{4,4,8},{24,34,48},{24,32,40,48},true,675,31
+===== META_PBS_PARAM_SEARCH_TABLE_END =====
+=== Stage 1a: centered_helpers ===
+  PASS
+=== Stage 1d: torus_generic_helpers ===
+  uint32_helpers=pass uint64_helpers=pass HomDivRemRaw128=pass
+=== Stage 1b: homdivrem ===
+  PASS (200 trials + boundaries)
+=== Stage 1c: plaintext_truncrepeat ===
+  PASS
+=== Stage 2: TV_builder_equivalence ===
+  t=64 PASS (identity + random LUT)
+  t=128 PASS (identity + random LUT)
+  t=256 PASS (identity + random LUT)
+=== Stage 3: parameter_conditions ===
+  [t64_K1_current] t=64 K=1 r={32,128} beta={4} T={64} delta={32,48}
+  r0_max=2N/t=32
+  i=0: (2T+1)*b=516<=N=1024 margin=508 T>=48 margin=16 r*b=128>=r1=128 margin=0 beta=4
+  final: r[K]=128 >= 2*delta[K]+1=97 margin=31
+  condition status: PASS
+  [t128_K1_candidate] t=128 K=1 r={16,128} beta={8} T={48} delta={32,48}
+  r0_max=2N/t=16
+  i=0: (2T+1)*b=776<=N=1024 margin=248 T>=40 margin=8 r*b=128>=r1=128 margin=0 beta=8
+  final: r[K]=128 >= 2*delta[K]+1=97 margin=31
+  condition status: PASS
+  [t256_K1_T31] t=256 K=1 r={8,128} beta={16} T={31} delta={24,48}
+  r0_max=2N/t=8
+  i=0: (2T+1)*b=1008<=N=1024 margin=16 T>=28 margin=3 r*b=128>=r1=128 margin=0 beta=16
+  final: r[K]=128 >= 2*delta[K]+1=97 margin=31
+  condition status: PASS
+  [t256_K2_diagnostic] t=256 K=2 r={8,32,128} beta={4,4} T={48,64} delta={32,48,48}
+  r0_max=2N/t=8
+  i=0: (2T+1)*b=388<=N=1024 margin=636 T>=36 margin=12 r*b=32>=r1=32 margin=0 beta=4
+  i=1: (2T+1)*b=516<=N=1024 margin=508 T>=64 margin=0 r*b=128>=r1=128 margin=0 beta=4
+  final: r[K]=128 >= 2*delta[K]+1=97 margin=31
+  condition status: PASS
+  [t512_K2_plaintext] t=512 K=2 r={4,32,128} beta={8,4} T={48,64} delta={32,48,48}
+  r0_max=2N/t=4
+  i=0: (2T+1)*b=776<=N=1024 margin=248 T>=34 margin=14 r*b=32>=r1=32 margin=0 beta=8
+  i=1: (2T+1)*b=516<=N=1024 margin=508 T>=64 margin=0 r*b=128>=r1=128 margin=0 beta=4
+  final: r[K]=128 >= 2*delta[K]+1=97 margin=31
+  condition status: PASS
+  [t1024_K2_plaintext] t=1024 K=2 r={2,16,128} beta={8,8} T={48,56} delta={32,48,48}
+  r0_max=2N/t=2
+  i=0: (2T+1)*b=776<=N=1024 margin=248 T>=33 margin=15 r*b=16>=r1=16 margin=0 beta=8
+  i=1: (2T+1)*b=904<=N=1024 margin=120 T>=56 margin=0 r*b=128>=r1=128 margin=0 beta=8
+  final: r[K]=128 >= 2*delta[K]+1=97 margin=31
+  condition status: PASS
+  [t2048_K2_plaintext] t=2048 K=2 r={1,16,128} beta={16,8} T={31,56} delta={24,48,48}
+  r0_max=2N/t=1
+  i=0: (2T+1)*b=1008<=N=1024 margin=16 T>=24 margin=7 r*b=16>=r1=16 margin=0 beta=16
+  i=1: (2T+1)*b=904<=N=1024 margin=120 T>=56 margin=0 r*b=128>=r1=128 margin=0 beta=8
+  final: r[K]=128 >= 2*delta[K]+1=97 margin=31
+  condition status: PASS
+  [search_t64_rank0] t=64 K=1 r={32,64} beta={2} T={32} delta={16,16}
+  r0_max=2N/t=32
+  i=0: (2T+1)*b=130<=N=1024 margin=894 T>=32 margin=0 r*b=64>=r1=64 margin=0 beta=2
+  final: r[K]=64 >= 2*delta[K]+1=33 margin=31
+  condition status: PASS
+  [search_t64_rank1] t=64 K=1 r={32,64} beta={2} T={32} delta={16,24}
+  r0_max=2N/t=32
+  i=0: (2T+1)*b=130<=N=1024 margin=894 T>=32 margin=0 r*b=64>=r1=64 margin=0 beta=2
+  final: r[K]=64 >= 2*delta[K]+1=49 margin=15
+  condition status: PASS
+  [search_t64_rank2] t=64 K=1 r={32,64} beta={2} T={36} delta={16,16}
+  r0_max=2N/t=32
+  i=0: (2T+1)*b=146<=N=1024 margin=878 T>=32 margin=4 r*b=64>=r1=64 margin=0 beta=2
+  final: r[K]=64 >= 2*delta[K]+1=33 margin=31
+  condition status: PASS
+  [search_t64_rank3] t=64 K=1 r={32,64} beta={2} T={36} delta={16,24}
+  r0_max=2N/t=32
+  i=0: (2T+1)*b=146<=N=1024 margin=878 T>=32 margin=4 r*b=64>=r1=64 margin=0 beta=2
+  final: r[K]=64 >= 2*delta[K]+1=49 margin=15
+  condition status: PASS
+  [search_t64_rank4] t=64 K=1 r={32,64} beta={2} T={40} delta={16,16}
+  r0_max=2N/t=32
+  i=0: (2T+1)*b=162<=N=1024 margin=862 T>=32 margin=8 r*b=64>=r1=64 margin=0 beta=2
+  final: r[K]=64 >= 2*delta[K]+1=33 margin=31
+  condition status: PASS
+  [search_t64_rank5] t=64 K=1 r={32,64} beta={2} T={40} delta={24,16}
+  r0_max=2N/t=32
+  i=0: (2T+1)*b=162<=N=1024 margin=862 T>=40 margin=0 r*b=64>=r1=64 margin=0 beta=2
+  final: r[K]=64 >= 2*delta[K]+1=33 margin=31
+  condition status: PASS
+  [search_t64_rank6] t=64 K=1 r={32,64} beta={2} T={40} delta={16,24}
+  r0_max=2N/t=32
+  i=0: (2T+1)*b=162<=N=1024 margin=862 T>=32 margin=8 r*b=64>=r1=64 margin=0 beta=2
+  final: r[K]=64 >= 2*delta[K]+1=49 margin=15
+  condition status: PASS
+  [search_t64_rank7] t=64 K=1 r={32,64} beta={2} T={40} delta={24,24}
+  r0_max=2N/t=32
+  i=0: (2T+1)*b=162<=N=1024 margin=862 T>=40 margin=0 r*b=64>=r1=64 margin=0 beta=2
+  final: r[K]=64 >= 2*delta[K]+1=49 margin=15
+  condition status: PASS
+  [search_t64_rank8] t=64 K=2 r={32,64,128} beta={2,2} T={40,64} delta={24,32,48}
+  r0_max=2N/t=32
+  i=0: (2T+1)*b=162<=N=1024 margin=862 T>=40 margin=0 r*b=64>=r1=64 margin=0 beta=2
+  i=1: (2T+1)*b=258<=N=1024 margin=766 T>=64 margin=0 r*b=128>=r1=128 margin=0 beta=2
+  final: r[K]=128 >= 2*delta[K]+1=97 margin=31
+  condition status: PASS
+  [search_t64_rank9] t=64 K=3 r={32,64,128,256} beta={2,2,2} T={40,64,104} delta={24,32,40,48}
+  r0_max=2N/t=32
+  i=0: (2T+1)*b=162<=N=1024 margin=862 T>=40 margin=0 r*b=64>=r1=64 margin=0 beta=2
+  i=1: (2T+1)*b=258<=N=1024 margin=766 T>=64 margin=0 r*b=128>=r1=128 margin=0 beta=2
+  i=2: (2T+1)*b=418<=N=1024 margin=606 T>=104 margin=0 r*b=256>=r1=256 margin=0 beta=2
+  final: r[K]=256 >= 2*delta[K]+1=97 margin=159
+  condition status: PASS
+  [search_t128_rank0] t=128 K=1 r={16,64} beta={4} T={24} delta={16,16}
+  r0_max=2N/t=16
+  i=0: (2T+1)*b=196<=N=1024 margin=828 T>=24 margin=0 r*b=64>=r1=64 margin=0 beta=4
+  final: r[K]=64 >= 2*delta[K]+1=33 margin=31
+  condition status: PASS
+  [search_t128_rank1] t=128 K=1 r={16,64} beta={4} T={24} delta={16,24}
+  r0_max=2N/t=16
+  i=0: (2T+1)*b=196<=N=1024 margin=828 T>=24 margin=0 r*b=64>=r1=64 margin=0 beta=4
+  final: r[K]=64 >= 2*delta[K]+1=49 margin=15
+  condition status: PASS
+  [search_t128_rank2] t=128 K=1 r={16,64} beta={4} T={28} delta={16,16}
+  r0_max=2N/t=16
+  i=0: (2T+1)*b=228<=N=1024 margin=796 T>=24 margin=4 r*b=64>=r1=64 margin=0 beta=4
+  final: r[K]=64 >= 2*delta[K]+1=33 margin=31
+  condition status: PASS
+  [search_t128_rank3] t=128 K=1 r={16,64} beta={4} T={28} delta={16,24}
+  r0_max=2N/t=16
+  i=0: (2T+1)*b=228<=N=1024 margin=796 T>=24 margin=4 r*b=64>=r1=64 margin=0 beta=4
+  final: r[K]=64 >= 2*delta[K]+1=49 margin=15
+  condition status: PASS
+  [search_t128_rank4] t=128 K=1 r={16,64} beta={4} T={32} delta={16,16}
+  r0_max=2N/t=16
+  i=0: (2T+1)*b=260<=N=1024 margin=764 T>=24 margin=8 r*b=64>=r1=64 margin=0 beta=4
+  final: r[K]=64 >= 2*delta[K]+1=33 margin=31
+  condition status: PASS
+  [search_t128_rank5] t=128 K=1 r={16,64} beta={4} T={32} delta={24,16}
+  r0_max=2N/t=16
+  i=0: (2T+1)*b=260<=N=1024 margin=764 T>=32 margin=0 r*b=64>=r1=64 margin=0 beta=4
+  final: r[K]=64 >= 2*delta[K]+1=33 margin=31
+  condition status: PASS
+  [search_t128_rank6] t=128 K=1 r={16,64} beta={4} T={32} delta={16,24}
+  r0_max=2N/t=16
+  i=0: (2T+1)*b=260<=N=1024 margin=764 T>=24 margin=8 r*b=64>=r1=64 margin=0 beta=4
+  final: r[K]=64 >= 2*delta[K]+1=49 margin=15
+  condition status: PASS
+  [search_t128_rank7] t=128 K=1 r={16,64} beta={4} T={32} delta={24,24}
+  r0_max=2N/t=16
+  i=0: (2T+1)*b=260<=N=1024 margin=764 T>=32 margin=0 r*b=64>=r1=64 margin=0 beta=4
+  final: r[K]=64 >= 2*delta[K]+1=49 margin=15
+  condition status: PASS
+  [search_t128_rank8] t=128 K=2 r={16,32,128} beta={2,4} T={32,48} delta={24,32,48}
+  r0_max=2N/t=16
+  i=0: (2T+1)*b=130<=N=1024 margin=894 T>=32 margin=0 r*b=32>=r1=32 margin=0 beta=2
+  i=1: (2T+1)*b=388<=N=1024 margin=636 T>=48 margin=0 r*b=128>=r1=128 margin=0 beta=4
+  final: r[K]=128 >= 2*delta[K]+1=97 margin=31
+  condition status: PASS
+  [search_t128_rank9] t=128 K=3 r={16,32,64,128} beta={2,2,2} T={32,48,72} delta={24,32,40,48}
+  r0_max=2N/t=16
+  i=0: (2T+1)*b=130<=N=1024 margin=894 T>=32 margin=0 r*b=32>=r1=32 margin=0 beta=2
+  i=1: (2T+1)*b=194<=N=1024 margin=830 T>=48 margin=0 r*b=64>=r1=64 margin=0 beta=2
+  i=2: (2T+1)*b=290<=N=1024 margin=734 T>=72 margin=0 r*b=128>=r1=128 margin=0 beta=2
+  final: r[K]=128 >= 2*delta[K]+1=97 margin=31
+  condition status: PASS
+  [search_t256_rank0] t=256 K=1 r={8,64} beta={8} T={20} delta={16,16}
+  r0_max=2N/t=8
+  i=0: (2T+1)*b=328<=N=1024 margin=696 T>=20 margin=0 r*b=64>=r1=64 margin=0 beta=8
+  final: r[K]=64 >= 2*delta[K]+1=33 margin=31
+  condition status: PASS
+  [search_t256_rank1] t=256 K=1 r={8,64} beta={8} T={20} delta={16,24}
+  r0_max=2N/t=8
+  i=0: (2T+1)*b=328<=N=1024 margin=696 T>=20 margin=0 r*b=64>=r1=64 margin=0 beta=8
+  final: r[K]=64 >= 2*delta[K]+1=49 margin=15
+  condition status: PASS
+  [search_t256_rank2] t=256 K=1 r={8,64} beta={8} T={24} delta={16,16}
+  r0_max=2N/t=8
+  i=0: (2T+1)*b=392<=N=1024 margin=632 T>=20 margin=4 r*b=64>=r1=64 margin=0 beta=8
+  final: r[K]=64 >= 2*delta[K]+1=33 margin=31
+  condition status: PASS
+  [search_t256_rank3] t=256 K=1 r={8,64} beta={8} T={24} delta={16,24}
+  r0_max=2N/t=8
+  i=0: (2T+1)*b=392<=N=1024 margin=632 T>=20 margin=4 r*b=64>=r1=64 margin=0 beta=8
+  final: r[K]=64 >= 2*delta[K]+1=49 margin=15
+  condition status: PASS
+  [search_t256_rank4] t=256 K=1 r={8,64} beta={8} T={28} delta={16,16}
+  r0_max=2N/t=8
+  i=0: (2T+1)*b=456<=N=1024 margin=568 T>=20 margin=8 r*b=64>=r1=64 margin=0 beta=8
+  final: r[K]=64 >= 2*delta[K]+1=33 margin=31
+  condition status: PASS
+  [search_t256_rank5] t=256 K=1 r={8,64} beta={8} T={28} delta={24,16}
+  r0_max=2N/t=8
+  i=0: (2T+1)*b=456<=N=1024 margin=568 T>=28 margin=0 r*b=64>=r1=64 margin=0 beta=8
+  final: r[K]=64 >= 2*delta[K]+1=33 margin=31
+  condition status: PASS
+  [search_t256_rank6] t=256 K=1 r={8,64} beta={8} T={28} delta={16,24}
+  r0_max=2N/t=8
+  i=0: (2T+1)*b=456<=N=1024 margin=568 T>=20 margin=8 r*b=64>=r1=64 margin=0 beta=8
+  final: r[K]=64 >= 2*delta[K]+1=49 margin=15
+  condition status: PASS
+  [search_t256_rank7] t=256 K=1 r={8,64} beta={8} T={28} delta={24,24}
+  r0_max=2N/t=8
+  i=0: (2T+1)*b=456<=N=1024 margin=568 T>=28 margin=0 r*b=64>=r1=64 margin=0 beta=8
+  final: r[K]=64 >= 2*delta[K]+1=49 margin=15
+  condition status: PASS
+  [search_t256_rank8] t=256 K=2 r={8,32,128} beta={4,4} T={28,48} delta={24,32,48}
+  r0_max=2N/t=8
+  i=0: (2T+1)*b=228<=N=1024 margin=796 T>=28 margin=0 r*b=32>=r1=32 margin=0 beta=4
+  i=1: (2T+1)*b=388<=N=1024 margin=636 T>=48 margin=0 r*b=128>=r1=128 margin=0 beta=4
+  final: r[K]=128 >= 2*delta[K]+1=97 margin=31
+  condition status: PASS
+  [search_t256_rank9] t=256 K=3 r={8,16,32,128} beta={2,2,4} T={28,40,56} delta={24,32,40,48}
+  r0_max=2N/t=8
+  i=0: (2T+1)*b=114<=N=1024 margin=910 T>=28 margin=0 r*b=16>=r1=16 margin=0 beta=2
+  i=1: (2T+1)*b=162<=N=1024 margin=862 T>=40 margin=0 r*b=32>=r1=32 margin=0 beta=2
+  i=2: (2T+1)*b=452<=N=1024 margin=572 T>=56 margin=0 r*b=128>=r1=128 margin=0 beta=4
+  final: r[K]=128 >= 2*delta[K]+1=97 margin=31
+  condition status: PASS
+  [search_t512_rank0] t=512 K=1 r={4,64} beta={16} T={18} delta={16,16}
+  r0_max=2N/t=4
+  i=0: (2T+1)*b=592<=N=1024 margin=432 T>=18 margin=0 r*b=64>=r1=64 margin=0 beta=16
+  final: r[K]=64 >= 2*delta[K]+1=33 margin=31
+  condition status: PASS
+  [search_t512_rank1] t=512 K=1 r={4,64} beta={16} T={18} delta={16,24}
+  r0_max=2N/t=4
+  i=0: (2T+1)*b=592<=N=1024 margin=432 T>=18 margin=0 r*b=64>=r1=64 margin=0 beta=16
+  final: r[K]=64 >= 2*delta[K]+1=49 margin=15
+  condition status: PASS
+  [search_t512_rank2] t=512 K=1 r={4,64} beta={16} T={22} delta={16,16}
+  r0_max=2N/t=4
+  i=0: (2T+1)*b=720<=N=1024 margin=304 T>=18 margin=4 r*b=64>=r1=64 margin=0 beta=16
+  final: r[K]=64 >= 2*delta[K]+1=33 margin=31
+  condition status: PASS
+  [search_t512_rank3] t=512 K=1 r={4,64} beta={16} T={22} delta={16,24}
+  r0_max=2N/t=4
+  i=0: (2T+1)*b=720<=N=1024 margin=304 T>=18 margin=4 r*b=64>=r1=64 margin=0 beta=16
+  final: r[K]=64 >= 2*delta[K]+1=49 margin=15
+  condition status: PASS
+  [search_t512_rank4] t=512 K=1 r={4,64} beta={16} T={26} delta={16,16}
+  r0_max=2N/t=4
+  i=0: (2T+1)*b=848<=N=1024 margin=176 T>=18 margin=8 r*b=64>=r1=64 margin=0 beta=16
+  final: r[K]=64 >= 2*delta[K]+1=33 margin=31
+  condition status: PASS
+  [search_t512_rank5] t=512 K=1 r={4,64} beta={16} T={26} delta={24,16}
+  r0_max=2N/t=4
+  i=0: (2T+1)*b=848<=N=1024 margin=176 T>=26 margin=0 r*b=64>=r1=64 margin=0 beta=16
+  final: r[K]=64 >= 2*delta[K]+1=33 margin=31
+  condition status: PASS
+  [search_t512_rank6] t=512 K=1 r={4,64} beta={16} T={26} delta={16,24}
+  r0_max=2N/t=4
+  i=0: (2T+1)*b=848<=N=1024 margin=176 T>=18 margin=8 r*b=64>=r1=64 margin=0 beta=16
+  final: r[K]=64 >= 2*delta[K]+1=49 margin=15
+  condition status: PASS
+  [search_t512_rank7] t=512 K=1 r={4,64} beta={16} T={26} delta={24,24}
+  r0_max=2N/t=4
+  i=0: (2T+1)*b=848<=N=1024 margin=176 T>=26 margin=0 r*b=64>=r1=64 margin=0 beta=16
+  final: r[K]=64 >= 2*delta[K]+1=49 margin=15
+  condition status: PASS
+  [search_t512_rank8] t=512 K=2 r={4,16,128} beta={4,8} T={26,40} delta={24,32,48}
+  r0_max=2N/t=4
+  i=0: (2T+1)*b=212<=N=1024 margin=812 T>=26 margin=0 r*b=16>=r1=16 margin=0 beta=4
+  i=1: (2T+1)*b=648<=N=1024 margin=376 T>=40 margin=0 r*b=128>=r1=128 margin=0 beta=8
+  final: r[K]=128 >= 2*delta[K]+1=97 margin=31
+  condition status: PASS
+  [search_t512_rank9] t=512 K=3 r={4,8,32,128} beta={2,4,4} T={26,36,56} delta={24,32,40,48}
+  r0_max=2N/t=4
+  i=0: (2T+1)*b=106<=N=1024 margin=918 T>=26 margin=0 r*b=8>=r1=8 margin=0 beta=2
+  i=1: (2T+1)*b=292<=N=1024 margin=732 T>=36 margin=0 r*b=32>=r1=32 margin=0 beta=4
+  i=2: (2T+1)*b=452<=N=1024 margin=572 T>=56 margin=0 r*b=128>=r1=128 margin=0 beta=4
+  final: r[K]=128 >= 2*delta[K]+1=97 margin=31
+  condition status: PASS
+  [search_t1024_rank0] t=1024 K=2 r={2,16,128} beta={8,8} T={25,40} delta={24,32,48}
+  r0_max=2N/t=2
+  i=0: (2T+1)*b=408<=N=1024 margin=616 T>=25 margin=0 r*b=16>=r1=16 margin=0 beta=8
+  i=1: (2T+1)*b=648<=N=1024 margin=376 T>=40 margin=0 r*b=128>=r1=128 margin=0 beta=8
+  final: r[K]=128 >= 2*delta[K]+1=97 margin=31
+  condition status: PASS
+  [search_t1024_rank1] t=1024 K=2 r={2,16,128} beta={8,8} T={25,44} delta={24,32,48}
+  r0_max=2N/t=2
+  i=0: (2T+1)*b=408<=N=1024 margin=616 T>=25 margin=0 r*b=16>=r1=16 margin=0 beta=8
+  i=1: (2T+1)*b=712<=N=1024 margin=312 T>=40 margin=4 r*b=128>=r1=128 margin=0 beta=8
+  final: r[K]=128 >= 2*delta[K]+1=97 margin=31
+  condition status: PASS
+  [search_t1024_rank2] t=1024 K=2 r={2,16,128} beta={8,8} T={29,40} delta={24,32,48}
+  r0_max=2N/t=2
+  i=0: (2T+1)*b=472<=N=1024 margin=552 T>=25 margin=4 r*b=16>=r1=16 margin=0 beta=8
+  i=1: (2T+1)*b=648<=N=1024 margin=376 T>=40 margin=0 r*b=128>=r1=128 margin=0 beta=8
+  final: r[K]=128 >= 2*delta[K]+1=97 margin=31
+  condition status: PASS
+  [search_t1024_rank3] t=1024 K=2 r={2,16,128} beta={8,8} T={25,48} delta={24,32,48}
+  r0_max=2N/t=2
+  i=0: (2T+1)*b=408<=N=1024 margin=616 T>=25 margin=0 r*b=16>=r1=16 margin=0 beta=8
+  i=1: (2T+1)*b=776<=N=1024 margin=248 T>=40 margin=8 r*b=128>=r1=128 margin=0 beta=8
+  final: r[K]=128 >= 2*delta[K]+1=97 margin=31
+  condition status: PASS
+  [search_t1024_rank4] t=1024 K=2 r={2,16,128} beta={8,8} T={25,48} delta={24,40,48}
+  r0_max=2N/t=2
+  i=0: (2T+1)*b=408<=N=1024 margin=616 T>=25 margin=0 r*b=16>=r1=16 margin=0 beta=8
+  i=1: (2T+1)*b=776<=N=1024 margin=248 T>=48 margin=0 r*b=128>=r1=128 margin=0 beta=8
+  final: r[K]=128 >= 2*delta[K]+1=97 margin=31
+  condition status: PASS
+  [search_t1024_rank5] t=1024 K=2 r={2,16,128} beta={8,8} T={29,44} delta={24,32,48}
+  r0_max=2N/t=2
+  i=0: (2T+1)*b=472<=N=1024 margin=552 T>=25 margin=4 r*b=16>=r1=16 margin=0 beta=8
+  i=1: (2T+1)*b=712<=N=1024 margin=312 T>=40 margin=4 r*b=128>=r1=128 margin=0 beta=8
+  final: r[K]=128 >= 2*delta[K]+1=97 margin=31
+  condition status: PASS
+  [search_t1024_rank6] t=1024 K=2 r={2,16,128} beta={8,8} T={33,40} delta={24,32,48}
+  r0_max=2N/t=2
+  i=0: (2T+1)*b=536<=N=1024 margin=488 T>=25 margin=8 r*b=16>=r1=16 margin=0 beta=8
+  i=1: (2T+1)*b=648<=N=1024 margin=376 T>=40 margin=0 r*b=128>=r1=128 margin=0 beta=8
+  final: r[K]=128 >= 2*delta[K]+1=97 margin=31
+  condition status: PASS
+  [search_t1024_rank7] t=1024 K=2 r={2,16,128} beta={8,8} T={25,52} delta={24,40,48}
+  r0_max=2N/t=2
+  i=0: (2T+1)*b=408<=N=1024 margin=616 T>=25 margin=0 r*b=16>=r1=16 margin=0 beta=8
+  i=1: (2T+1)*b=840<=N=1024 margin=184 T>=48 margin=4 r*b=128>=r1=128 margin=0 beta=8
+  final: r[K]=128 >= 2*delta[K]+1=97 margin=31
+  condition status: PASS
+  [search_t1024_rank8] t=1024 K=2 r={2,16,128} beta={8,8} T={29,48} delta={24,32,48}
+  r0_max=2N/t=2
+  i=0: (2T+1)*b=472<=N=1024 margin=552 T>=25 margin=4 r*b=16>=r1=16 margin=0 beta=8
+  i=1: (2T+1)*b=776<=N=1024 margin=248 T>=40 margin=8 r*b=128>=r1=128 margin=0 beta=8
+  final: r[K]=128 >= 2*delta[K]+1=97 margin=31
+  condition status: PASS
+  [search_t1024_rank9] t=1024 K=3 r={2,4,16,128} beta={2,4,8} T={25,34,48} delta={24,32,40,48}
+  r0_max=2N/t=2
+  i=0: (2T+1)*b=102<=N=1024 margin=922 T>=25 margin=0 r*b=4>=r1=4 margin=0 beta=2
+  i=1: (2T+1)*b=276<=N=1024 margin=748 T>=34 margin=0 r*b=16>=r1=16 margin=0 beta=4
+  i=2: (2T+1)*b=776<=N=1024 margin=248 T>=48 margin=0 r*b=128>=r1=128 margin=0 beta=8
+  final: r[K]=128 >= 2*delta[K]+1=97 margin=31
+  condition status: PASS
+  [search_t2048_rank0] t=2048 K=2 r={1,16,128} beta={16,8} T={24,40} delta={24,32,48}
+  r0_max=2N/t=1
+  i=0: (2T+1)*b=784<=N=1024 margin=240 T>=24 margin=0 r*b=16>=r1=16 margin=0 beta=16
+  i=1: (2T+1)*b=648<=N=1024 margin=376 T>=40 margin=0 r*b=128>=r1=128 margin=0 beta=8
+  final: r[K]=128 >= 2*delta[K]+1=97 margin=31
+  condition status: PASS
+  [search_t2048_rank1] t=2048 K=2 r={1,16,128} beta={16,8} T={24,44} delta={24,32,48}
+  r0_max=2N/t=1
+  i=0: (2T+1)*b=784<=N=1024 margin=240 T>=24 margin=0 r*b=16>=r1=16 margin=0 beta=16
+  i=1: (2T+1)*b=712<=N=1024 margin=312 T>=40 margin=4 r*b=128>=r1=128 margin=0 beta=8
+  final: r[K]=128 >= 2*delta[K]+1=97 margin=31
+  condition status: PASS
+  [search_t2048_rank2] t=2048 K=2 r={1,16,128} beta={16,8} T={28,40} delta={24,32,48}
+  r0_max=2N/t=1
+  i=0: (2T+1)*b=912<=N=1024 margin=112 T>=24 margin=4 r*b=16>=r1=16 margin=0 beta=16
+  i=1: (2T+1)*b=648<=N=1024 margin=376 T>=40 margin=0 r*b=128>=r1=128 margin=0 beta=8
+  final: r[K]=128 >= 2*delta[K]+1=97 margin=31
+  condition status: PASS
+  [search_t2048_rank3] t=2048 K=2 r={1,16,128} beta={16,8} T={24,48} delta={24,32,48}
+  r0_max=2N/t=1
+  i=0: (2T+1)*b=784<=N=1024 margin=240 T>=24 margin=0 r*b=16>=r1=16 margin=0 beta=16
+  i=1: (2T+1)*b=776<=N=1024 margin=248 T>=40 margin=8 r*b=128>=r1=128 margin=0 beta=8
+  final: r[K]=128 >= 2*delta[K]+1=97 margin=31
+  condition status: PASS
+  [search_t2048_rank4] t=2048 K=2 r={1,16,128} beta={16,8} T={24,48} delta={24,40,48}
+  r0_max=2N/t=1
+  i=0: (2T+1)*b=784<=N=1024 margin=240 T>=24 margin=0 r*b=16>=r1=16 margin=0 beta=16
+  i=1: (2T+1)*b=776<=N=1024 margin=248 T>=48 margin=0 r*b=128>=r1=128 margin=0 beta=8
+  final: r[K]=128 >= 2*delta[K]+1=97 margin=31
+  condition status: PASS
+  [search_t2048_rank5] t=2048 K=2 r={1,16,128} beta={16,8} T={28,44} delta={24,32,48}
+  r0_max=2N/t=1
+  i=0: (2T+1)*b=912<=N=1024 margin=112 T>=24 margin=4 r*b=16>=r1=16 margin=0 beta=16
+  i=1: (2T+1)*b=712<=N=1024 margin=312 T>=40 margin=4 r*b=128>=r1=128 margin=0 beta=8
+  final: r[K]=128 >= 2*delta[K]+1=97 margin=31
+  condition status: PASS
+  [search_t2048_rank6] t=2048 K=2 r={1,16,128} beta={16,8} T={24,52} delta={24,40,48}
+  r0_max=2N/t=1
+  i=0: (2T+1)*b=784<=N=1024 margin=240 T>=24 margin=0 r*b=16>=r1=16 margin=0 beta=16
+  i=1: (2T+1)*b=840<=N=1024 margin=184 T>=48 margin=4 r*b=128>=r1=128 margin=0 beta=8
+  final: r[K]=128 >= 2*delta[K]+1=97 margin=31
+  condition status: PASS
+  [search_t2048_rank7] t=2048 K=2 r={1,16,128} beta={16,8} T={28,48} delta={24,32,48}
+  r0_max=2N/t=1
+  i=0: (2T+1)*b=912<=N=1024 margin=112 T>=24 margin=4 r*b=16>=r1=16 margin=0 beta=16
+  i=1: (2T+1)*b=776<=N=1024 margin=248 T>=40 margin=8 r*b=128>=r1=128 margin=0 beta=8
+  final: r[K]=128 >= 2*delta[K]+1=97 margin=31
+  condition status: PASS
+  [search_t2048_rank8] t=2048 K=2 r={1,16,128} beta={16,8} T={28,48} delta={24,40,48}
+  r0_max=2N/t=1
+  i=0: (2T+1)*b=912<=N=1024 margin=112 T>=24 margin=4 r*b=16>=r1=16 margin=0 beta=16
+  i=1: (2T+1)*b=776<=N=1024 margin=248 T>=48 margin=0 r*b=128>=r1=128 margin=0 beta=8
+  final: r[K]=128 >= 2*delta[K]+1=97 margin=31
+  condition status: PASS
+  [search_t2048_rank9] t=2048 K=3 r={1,4,16,128} beta={4,4,8} T={24,34,48} delta={24,32,40,48}
+  r0_max=2N/t=1
+  i=0: (2T+1)*b=196<=N=1024 margin=828 T>=24 margin=0 r*b=4>=r1=4 margin=0 beta=4
+  i=1: (2T+1)*b=276<=N=1024 margin=748 T>=34 margin=0 r*b=16>=r1=16 margin=0 beta=4
+  i=2: (2T+1)*b=776<=N=1024 margin=248 T>=48 margin=0 r*b=128>=r1=128 margin=0 beta=8
+  final: r[K]=128 >= 2*delta[K]+1=97 margin=31
+  condition status: PASS
+=== Stage 4: plaintext K0/K1 oracle sweep ===
+  [K0 t64_K1_current identity]
+    PASS (all 64 messages)
+  [K=1 t64_K1_current identity]
+    PASS (all 64 messages)
+  [K0 t64_K1_current random]
+    PASS (all 64 messages)
+  [K=1 t64_K1_current random]
+    PASS (all 64 messages)
+  [K0 t128_K1_candidate identity]
+    PASS (all 128 messages)
+  [K=1 t128_K1_candidate identity]
+    PASS (all 128 messages)
+  [K0 t128_K1_candidate random]
+    PASS (all 128 messages)
+  [K=1 t128_K1_candidate random]
+    PASS (all 128 messages)
+  [K0 t256_K1_T31 identity]
+    PASS (all 256 messages)
+  [K=1 t256_K1_T31 identity]
+    PASS (all 256 messages)
+  [K0 t256_K1_T31 random]
+    PASS (all 256 messages)
+  [K=1 t256_K1_T31 random]
+    PASS (all 256 messages)
+  [K0 t256_K2_diagnostic identity]
+    PASS (all 256 messages)
+  [K=2 t256_K2_diagnostic identity]
+    PASS (all 256 messages)
+  [K0 t256_K2_diagnostic random]
+    PASS (all 256 messages)
+  [K=2 t256_K2_diagnostic random]
+    PASS (all 256 messages)
+  [K0 t512_K2_plaintext identity]
+    PASS (all 512 messages)
+  [K=2 t512_K2_plaintext identity]
+    PASS (all 512 messages)
+  [K0 t512_K2_plaintext random]
+    PASS (all 512 messages)
+  [K=2 t512_K2_plaintext random]
+    PASS (all 512 messages)
+  [K0 t1024_K2_plaintext identity]
+    PASS (all 1024 messages)
+  [K=2 t1024_K2_plaintext identity]
+    PASS (all 1024 messages)
+  [K0 t1024_K2_plaintext random]
+    PASS (all 1024 messages)
+  [K=2 t1024_K2_plaintext random]
+    PASS (all 1024 messages)
+  [K0 t2048_K2_plaintext identity]
+    PASS (all 2048 messages)
+  [K=2 t2048_K2_plaintext identity]
+    PASS (all 2048 messages)
+  [K0 t2048_K2_plaintext random]
+    PASS (all 2048 messages)
+  [K=2 t2048_K2_plaintext random]
+    PASS (all 2048 messages)
+  [K0 search_t64_rank0 identity]
+    PASS (all 64 messages)
+  [K=1 search_t64_rank0 identity]
+    PASS (all 64 messages)
+  [K0 search_t64_rank0 random]
+    PASS (all 64 messages)
+  [K=1 search_t64_rank0 random]
+    PASS (all 64 messages)
+  [K0 search_t64_rank1 identity]
+    PASS (all 64 messages)
+  [K=1 search_t64_rank1 identity]
+    PASS (all 64 messages)
+  [K0 search_t64_rank1 random]
+    PASS (all 64 messages)
+  [K=1 search_t64_rank1 random]
+    PASS (all 64 messages)
+  [K0 search_t64_rank2 identity]
+    PASS (all 64 messages)
+  [K=1 search_t64_rank2 identity]
+    PASS (all 64 messages)
+  [K0 search_t64_rank2 random]
+    PASS (all 64 messages)
+  [K=1 search_t64_rank2 random]
+    PASS (all 64 messages)
+  [K0 search_t64_rank3 identity]
+    PASS (all 64 messages)
+  [K=1 search_t64_rank3 identity]
+    PASS (all 64 messages)
+  [K0 search_t64_rank3 random]
+    PASS (all 64 messages)
+  [K=1 search_t64_rank3 random]
+    PASS (all 64 messages)
+  [K0 search_t64_rank4 identity]
+    PASS (all 64 messages)
+  [K=1 search_t64_rank4 identity]
+    PASS (all 64 messages)
+  [K0 search_t64_rank4 random]
+    PASS (all 64 messages)
+  [K=1 search_t64_rank4 random]
+    PASS (all 64 messages)
+  [K0 search_t64_rank5 identity]
+    PASS (all 64 messages)
+  [K=1 search_t64_rank5 identity]
+    PASS (all 64 messages)
+  [K0 search_t64_rank5 random]
+    PASS (all 64 messages)
+  [K=1 search_t64_rank5 random]
+    PASS (all 64 messages)
+  [K0 search_t64_rank6 identity]
+    PASS (all 64 messages)
+  [K=1 search_t64_rank6 identity]
+    PASS (all 64 messages)
+  [K0 search_t64_rank6 random]
+    PASS (all 64 messages)
+  [K=1 search_t64_rank6 random]
+    PASS (all 64 messages)
+  [K0 search_t64_rank7 identity]
+    PASS (all 64 messages)
+  [K=1 search_t64_rank7 identity]
+    PASS (all 64 messages)
+  [K0 search_t64_rank7 random]
+    PASS (all 64 messages)
+  [K=1 search_t64_rank7 random]
+    PASS (all 64 messages)
+  [K0 search_t64_rank8 identity]
+    PASS (all 64 messages)
+  [K=2 search_t64_rank8 identity]
+    PASS (all 64 messages)
+  [K0 search_t64_rank8 random]
+    PASS (all 64 messages)
+  [K=2 search_t64_rank8 random]
+    PASS (all 64 messages)
+  [K0 search_t64_rank9 identity]
+    PASS (all 64 messages)
+  [K=3 search_t64_rank9 identity]
+    PASS (all 64 messages)
+  [K0 search_t64_rank9 random]
+    PASS (all 64 messages)
+  [K=3 search_t64_rank9 random]
+    PASS (all 64 messages)
+  [K0 search_t128_rank0 identity]
+    PASS (all 128 messages)
+  [K=1 search_t128_rank0 identity]
+    PASS (all 128 messages)
+  [K0 search_t128_rank0 random]
+    PASS (all 128 messages)
+  [K=1 search_t128_rank0 random]
+    PASS (all 128 messages)
+  [K0 search_t128_rank1 identity]
+    PASS (all 128 messages)
+  [K=1 search_t128_rank1 identity]
+    PASS (all 128 messages)
+  [K0 search_t128_rank1 random]
+    PASS (all 128 messages)
+  [K=1 search_t128_rank1 random]
+    PASS (all 128 messages)
+  [K0 search_t128_rank2 identity]
+    PASS (all 128 messages)
+  [K=1 search_t128_rank2 identity]
+    PASS (all 128 messages)
+  [K0 search_t128_rank2 random]
+    PASS (all 128 messages)
+  [K=1 search_t128_rank2 random]
+    PASS (all 128 messages)
+  [K0 search_t128_rank3 identity]
+    PASS (all 128 messages)
+  [K=1 search_t128_rank3 identity]
+    PASS (all 128 messages)
+  [K0 search_t128_rank3 random]
+    PASS (all 128 messages)
+  [K=1 search_t128_rank3 random]
+    PASS (all 128 messages)
+  [K0 search_t128_rank4 identity]
+    PASS (all 128 messages)
+  [K=1 search_t128_rank4 identity]
+    PASS (all 128 messages)
+  [K0 search_t128_rank4 random]
+    PASS (all 128 messages)
+  [K=1 search_t128_rank4 random]
+    PASS (all 128 messages)
+  [K0 search_t128_rank5 identity]
+    PASS (all 128 messages)
+  [K=1 search_t128_rank5 identity]
+    PASS (all 128 messages)
+  [K0 search_t128_rank5 random]
+    PASS (all 128 messages)
+  [K=1 search_t128_rank5 random]
+    PASS (all 128 messages)
+  [K0 search_t128_rank6 identity]
+    PASS (all 128 messages)
+  [K=1 search_t128_rank6 identity]
+    PASS (all 128 messages)
+  [K0 search_t128_rank6 random]
+    PASS (all 128 messages)
+  [K=1 search_t128_rank6 random]
+    PASS (all 128 messages)
+  [K0 search_t128_rank7 identity]
+    PASS (all 128 messages)
+  [K=1 search_t128_rank7 identity]
+    PASS (all 128 messages)
+  [K0 search_t128_rank7 random]
+    PASS (all 128 messages)
+  [K=1 search_t128_rank7 random]
+    PASS (all 128 messages)
+  [K0 search_t128_rank8 identity]
+    PASS (all 128 messages)
+  [K=2 search_t128_rank8 identity]
+    PASS (all 128 messages)
+  [K0 search_t128_rank8 random]
+    PASS (all 128 messages)
+  [K=2 search_t128_rank8 random]
+    PASS (all 128 messages)
+  [K0 search_t128_rank9 identity]
+    PASS (all 128 messages)
+  [K=3 search_t128_rank9 identity]
+    PASS (all 128 messages)
+  [K0 search_t128_rank9 random]
+    PASS (all 128 messages)
+  [K=3 search_t128_rank9 random]
+    PASS (all 128 messages)
+  [K0 search_t256_rank0 identity]
+    PASS (all 256 messages)
+  [K=1 search_t256_rank0 identity]
+    PASS (all 256 messages)
+  [K0 search_t256_rank0 random]
+    PASS (all 256 messages)
+  [K=1 search_t256_rank0 random]
+    PASS (all 256 messages)
+  [K0 search_t256_rank1 identity]
+    PASS (all 256 messages)
+  [K=1 search_t256_rank1 identity]
+    PASS (all 256 messages)
+  [K0 search_t256_rank1 random]
+    PASS (all 256 messages)
+  [K=1 search_t256_rank1 random]
+    PASS (all 256 messages)
+  [K0 search_t256_rank2 identity]
+    PASS (all 256 messages)
+  [K=1 search_t256_rank2 identity]
+    PASS (all 256 messages)
+  [K0 search_t256_rank2 random]
+    PASS (all 256 messages)
+  [K=1 search_t256_rank2 random]
+    PASS (all 256 messages)
+  [K0 search_t256_rank3 identity]
+    PASS (all 256 messages)
+  [K=1 search_t256_rank3 identity]
+    PASS (all 256 messages)
+  [K0 search_t256_rank3 random]
+    PASS (all 256 messages)
+  [K=1 search_t256_rank3 random]
+    PASS (all 256 messages)
+  [K0 search_t256_rank4 identity]
+    PASS (all 256 messages)
+  [K=1 search_t256_rank4 identity]
+    PASS (all 256 messages)
+  [K0 search_t256_rank4 random]
+    PASS (all 256 messages)
+  [K=1 search_t256_rank4 random]
+    PASS (all 256 messages)
+  [K0 search_t256_rank5 identity]
+    PASS (all 256 messages)
+  [K=1 search_t256_rank5 identity]
+    PASS (all 256 messages)
+  [K0 search_t256_rank5 random]
+    PASS (all 256 messages)
+  [K=1 search_t256_rank5 random]
+    PASS (all 256 messages)
+  [K0 search_t256_rank6 identity]
+    PASS (all 256 messages)
+  [K=1 search_t256_rank6 identity]
+    PASS (all 256 messages)
+  [K0 search_t256_rank6 random]
+    PASS (all 256 messages)
+  [K=1 search_t256_rank6 random]
+    PASS (all 256 messages)
+  [K0 search_t256_rank7 identity]
+    PASS (all 256 messages)
+  [K=1 search_t256_rank7 identity]
+    PASS (all 256 messages)
+  [K0 search_t256_rank7 random]
+    PASS (all 256 messages)
+  [K=1 search_t256_rank7 random]
+    PASS (all 256 messages)
+  [K0 search_t256_rank8 identity]
+    PASS (all 256 messages)
+  [K=2 search_t256_rank8 identity]
+    PASS (all 256 messages)
+  [K0 search_t256_rank8 random]
+    PASS (all 256 messages)
+  [K=2 search_t256_rank8 random]
+    PASS (all 256 messages)
+  [K0 search_t256_rank9 identity]
+    PASS (all 256 messages)
+  [K=3 search_t256_rank9 identity]
+    PASS (all 256 messages)
+  [K0 search_t256_rank9 random]
+    PASS (all 256 messages)
+  [K=3 search_t256_rank9 random]
+    PASS (all 256 messages)
+  [K0 search_t512_rank0 identity]
+    PASS (all 512 messages)
+  [K=1 search_t512_rank0 identity]
+    PASS (all 512 messages)
+  [K0 search_t512_rank0 random]
+    PASS (all 512 messages)
+  [K=1 search_t512_rank0 random]
+    PASS (all 512 messages)
+  [K0 search_t512_rank1 identity]
+    PASS (all 512 messages)
+  [K=1 search_t512_rank1 identity]
+    PASS (all 512 messages)
+  [K0 search_t512_rank1 random]
+    PASS (all 512 messages)
+  [K=1 search_t512_rank1 random]
+    PASS (all 512 messages)
+  [K0 search_t512_rank2 identity]
+    PASS (all 512 messages)
+  [K=1 search_t512_rank2 identity]
+    PASS (all 512 messages)
+  [K0 search_t512_rank2 random]
+    PASS (all 512 messages)
+  [K=1 search_t512_rank2 random]
+    PASS (all 512 messages)
+  [K0 search_t512_rank3 identity]
+    PASS (all 512 messages)
+  [K=1 search_t512_rank3 identity]
+    PASS (all 512 messages)
+  [K0 search_t512_rank3 random]
+    PASS (all 512 messages)
+  [K=1 search_t512_rank3 random]
+    PASS (all 512 messages)
+  [K0 search_t512_rank4 identity]
+    PASS (all 512 messages)
+  [K=1 search_t512_rank4 identity]
+    PASS (all 512 messages)
+  [K0 search_t512_rank4 random]
+    PASS (all 512 messages)
+  [K=1 search_t512_rank4 random]
+    PASS (all 512 messages)
+  [K0 search_t512_rank5 identity]
+    PASS (all 512 messages)
+  [K=1 search_t512_rank5 identity]
+    PASS (all 512 messages)
+  [K0 search_t512_rank5 random]
+    PASS (all 512 messages)
+  [K=1 search_t512_rank5 random]
+    PASS (all 512 messages)
+  [K0 search_t512_rank6 identity]
+    PASS (all 512 messages)
+  [K=1 search_t512_rank6 identity]
+    PASS (all 512 messages)
+  [K0 search_t512_rank6 random]
+    PASS (all 512 messages)
+  [K=1 search_t512_rank6 random]
+    PASS (all 512 messages)
+  [K0 search_t512_rank7 identity]
+    PASS (all 512 messages)
+  [K=1 search_t512_rank7 identity]
+    PASS (all 512 messages)
+  [K0 search_t512_rank7 random]
+    PASS (all 512 messages)
+  [K=1 search_t512_rank7 random]
+    PASS (all 512 messages)
+  [K0 search_t512_rank8 identity]
+    PASS (all 512 messages)
+  [K=2 search_t512_rank8 identity]
+    PASS (all 512 messages)
+  [K0 search_t512_rank8 random]
+    PASS (all 512 messages)
+  [K=2 search_t512_rank8 random]
+    PASS (all 512 messages)
+  [K0 search_t512_rank9 identity]
+    PASS (all 512 messages)
+  [K=3 search_t512_rank9 identity]
+    PASS (all 512 messages)
+  [K0 search_t512_rank9 random]
+    PASS (all 512 messages)
+  [K=3 search_t512_rank9 random]
+    PASS (all 512 messages)
+  [K0 search_t1024_rank0 identity]
+    PASS (all 1024 messages)
+  [K=2 search_t1024_rank0 identity]
+    PASS (all 1024 messages)
+  [K0 search_t1024_rank0 random]
+    PASS (all 1024 messages)
+  [K=2 search_t1024_rank0 random]
+    PASS (all 1024 messages)
+  [K0 search_t1024_rank1 identity]
+    PASS (all 1024 messages)
+  [K=2 search_t1024_rank1 identity]
+    PASS (all 1024 messages)
+  [K0 search_t1024_rank1 random]
+    PASS (all 1024 messages)
+  [K=2 search_t1024_rank1 random]
+    PASS (all 1024 messages)
+  [K0 search_t1024_rank2 identity]
+    PASS (all 1024 messages)
+  [K=2 search_t1024_rank2 identity]
+    PASS (all 1024 messages)
+  [K0 search_t1024_rank2 random]
+    PASS (all 1024 messages)
+  [K=2 search_t1024_rank2 random]
+    PASS (all 1024 messages)
+  [K0 search_t1024_rank3 identity]
+    PASS (all 1024 messages)
+  [K=2 search_t1024_rank3 identity]
+    PASS (all 1024 messages)
+  [K0 search_t1024_rank3 random]
+    PASS (all 1024 messages)
+  [K=2 search_t1024_rank3 random]
+    PASS (all 1024 messages)
+  [K0 search_t1024_rank4 identity]
+    PASS (all 1024 messages)
+  [K=2 search_t1024_rank4 identity]
+    PASS (all 1024 messages)
+  [K0 search_t1024_rank4 random]
+    PASS (all 1024 messages)
+  [K=2 search_t1024_rank4 random]
+    PASS (all 1024 messages)
+  [K0 search_t1024_rank5 identity]
+    PASS (all 1024 messages)
+  [K=2 search_t1024_rank5 identity]
+    PASS (all 1024 messages)
+  [K0 search_t1024_rank5 random]
+    PASS (all 1024 messages)
+  [K=2 search_t1024_rank5 random]
+    PASS (all 1024 messages)
+  [K0 search_t1024_rank6 identity]
+    PASS (all 1024 messages)
+  [K=2 search_t1024_rank6 identity]
+    PASS (all 1024 messages)
+  [K0 search_t1024_rank6 random]
+    PASS (all 1024 messages)
+  [K=2 search_t1024_rank6 random]
+    PASS (all 1024 messages)
+  [K0 search_t1024_rank7 identity]
+    PASS (all 1024 messages)
+  [K=2 search_t1024_rank7 identity]
+    PASS (all 1024 messages)
+  [K0 search_t1024_rank7 random]
+    PASS (all 1024 messages)
+  [K=2 search_t1024_rank7 random]
+    PASS (all 1024 messages)
+  [K0 search_t1024_rank8 identity]
+    PASS (all 1024 messages)
+  [K=2 search_t1024_rank8 identity]
+    PASS (all 1024 messages)
+  [K0 search_t1024_rank8 random]
+    PASS (all 1024 messages)
+  [K=2 search_t1024_rank8 random]
+    PASS (all 1024 messages)
+  [K0 search_t1024_rank9 identity]
+    PASS (all 1024 messages)
+  [K=3 search_t1024_rank9 identity]
+    PASS (all 1024 messages)
+  [K0 search_t1024_rank9 random]
+    PASS (all 1024 messages)
+  [K=3 search_t1024_rank9 random]
+    PASS (all 1024 messages)
+  [K0 search_t2048_rank0 identity]
+    PASS (all 2048 messages)
+  [K=2 search_t2048_rank0 identity]
+    PASS (all 2048 messages)
+  [K0 search_t2048_rank0 random]
+    PASS (all 2048 messages)
+  [K=2 search_t2048_rank0 random]
+    PASS (all 2048 messages)
+  [K0 search_t2048_rank1 identity]
+    PASS (all 2048 messages)
+  [K=2 search_t2048_rank1 identity]
+    PASS (all 2048 messages)
+  [K0 search_t2048_rank1 random]
+    PASS (all 2048 messages)
+  [K=2 search_t2048_rank1 random]
+    PASS (all 2048 messages)
+  [K0 search_t2048_rank2 identity]
+    PASS (all 2048 messages)
+  [K=2 search_t2048_rank2 identity]
+    PASS (all 2048 messages)
+  [K0 search_t2048_rank2 random]
+    PASS (all 2048 messages)
+  [K=2 search_t2048_rank2 random]
+    PASS (all 2048 messages)
+  [K0 search_t2048_rank3 identity]
+    PASS (all 2048 messages)
+  [K=2 search_t2048_rank3 identity]
+    PASS (all 2048 messages)
+  [K0 search_t2048_rank3 random]
+    PASS (all 2048 messages)
+  [K=2 search_t2048_rank3 random]
+    PASS (all 2048 messages)
+  [K0 search_t2048_rank4 identity]
+    PASS (all 2048 messages)
+  [K=2 search_t2048_rank4 identity]
+    PASS (all 2048 messages)
+  [K0 search_t2048_rank4 random]
+    PASS (all 2048 messages)
+  [K=2 search_t2048_rank4 random]
+    PASS (all 2048 messages)
+  [K0 search_t2048_rank5 identity]
+    PASS (all 2048 messages)
+  [K=2 search_t2048_rank5 identity]
+    PASS (all 2048 messages)
+  [K0 search_t2048_rank5 random]
+    PASS (all 2048 messages)
+  [K=2 search_t2048_rank5 random]
+    PASS (all 2048 messages)
+  [K0 search_t2048_rank6 identity]
+    PASS (all 2048 messages)
+  [K=2 search_t2048_rank6 identity]
+    PASS (all 2048 messages)
+  [K0 search_t2048_rank6 random]
+    PASS (all 2048 messages)
+  [K=2 search_t2048_rank6 random]
+    PASS (all 2048 messages)
+  [K0 search_t2048_rank7 identity]
+    PASS (all 2048 messages)
+  [K=2 search_t2048_rank7 identity]
+    PASS (all 2048 messages)
+  [K0 search_t2048_rank7 random]
+    PASS (all 2048 messages)
+  [K=2 search_t2048_rank7 random]
+    PASS (all 2048 messages)
+  [K0 search_t2048_rank8 identity]
+    PASS (all 2048 messages)
+  [K=2 search_t2048_rank8 identity]
+    PASS (all 2048 messages)
+  [K0 search_t2048_rank8 random]
+    PASS (all 2048 messages)
+  [K=2 search_t2048_rank8 random]
+    PASS (all 2048 messages)
+  [K0 search_t2048_rank9 identity]
+    PASS (all 2048 messages)
+  [K=3 search_t2048_rank9 identity]
+    PASS (all 2048 messages)
+  [K0 search_t2048_rank9 random]
+    PASS (all 2048 messages)
+  [K=3 search_t2048_rank9 random]
+    PASS (all 2048 messages)
+=== Stage 5a: blindrotate_quotient ===
+  body=1 convention: max_err=0 exp_rot=2047
+  10/10
+=== Stage 5b: blindrotate_vs_vendored ===
+  5/5
+=== Stage 6: encrypted K0 identity/random t64,t128 ===
+  [encrypted K0 t64_K1_current identity]
+    m=0 f(m)=0 decoded=0 torus_error_frac=0.000917727 OK
+    m=1 f(m)=1 decoded=1 torus_error_frac=0.000701911 OK
+    m=2 f(m)=2 decoded=2 torus_error_frac=0.000336782 OK
+    m=3 f(m)=3 decoded=3 torus_error_frac=0.000396869 OK
+    m=15 f(m)=15 decoded=15 torus_error_frac=0.00111136 OK
+    m=16 f(m)=16 decoded=16 torus_error_frac=0.0017284 OK
+    m=17 f(m)=17 decoded=17 torus_error_frac=0.00216331 OK
+    m=31 f(m)=31 decoded=31 torus_error_frac=0.00085299 OK
+    m=32 f(m)=0 decoded=0 torus_error_frac=0.000156862 OK
+    m=33 f(m)=63 decoded=63 torus_error_frac=0.00186844 OK
+    m=47 f(m)=49 decoded=49 torus_error_frac=0.0011741 OK
+    m=48 f(m)=48 decoded=48 torus_error_frac=0.00056235 OK
+    m=49 f(m)=47 decoded=47 torus_error_frac=0.000195259 OK
+    m=62 f(m)=34 decoded=34 torus_error_frac=0.000238273 OK
+    m=63 f(m)=33 decoded=33 torus_error_frac=0.000685415 OK
+    max_err=0.00216331 avg_err=0.000872669 pass_count/total=15/15
+  [encrypted K0 t64_K1_current random]
+    m=0 f(m)=50 decoded=50 torus_error_frac=0.00198425 OK
+    m=1 f(m)=51 decoded=51 torus_error_frac=0.000446249 OK
+    m=2 f(m)=6 decoded=6 torus_error_frac=0.000762475 OK
+    m=3 f(m)=49 decoded=49 torus_error_frac=0.00146552 OK
+    m=15 f(m)=31 decoded=31 torus_error_frac=1.251e-06 OK
+    m=16 f(m)=38 decoded=38 torus_error_frac=0.000144608 OK
+    m=17 f(m)=34 decoded=34 torus_error_frac=0.00180956 OK
+    m=31 f(m)=49 decoded=49 torus_error_frac=0.00122626 OK
+    m=32 f(m)=14 decoded=14 torus_error_frac=0.00173 OK
+    m=33 f(m)=13 decoded=13 torus_error_frac=0.000465274 OK
+    m=47 f(m)=33 decoded=33 torus_error_frac=0.000493353 OK
+    m=48 f(m)=26 decoded=26 torus_error_frac=0.00102097 OK
+    m=49 f(m)=30 decoded=30 torus_error_frac=0.00198524 OK
+    m=62 f(m)=36 decoded=36 torus_error_frac=0.00105217 OK
+    m=63 f(m)=15 decoded=15 torus_error_frac=0.000862892 OK
+    max_err=0.00198524 avg_err=0.00103 pass_count/total=15/15
+  [encrypted K0 t128_K1_candidate identity]
+    m=0 f(m)=0 decoded=0 torus_error_frac=0.000395701 OK
+    m=1 f(m)=1 decoded=1 torus_error_frac=0.00200496 OK
+    m=2 f(m)=2 decoded=2 torus_error_frac=0.000542593 OK
+    m=3 f(m)=3 decoded=3 torus_error_frac=0.00120708 OK
+    m=31 f(m)=31 decoded=31 torus_error_frac=0.000406937 OK
+    m=32 f(m)=32 decoded=32 torus_error_frac=0.00209979 OK
+    m=33 f(m)=33 decoded=33 torus_error_frac=0.00104126 OK
+    m=63 f(m)=63 decoded=0 torus_error_frac=0.49165 FAIL
+    m=64 f(m)=0 decoded=0 torus_error_frac=0.000968964 OK
+    m=65 f(m)=127 decoded=126 torus_error_frac=0.00780448 FAIL
+    m=95 f(m)=97 decoded=97 torus_error_frac=5.97513e-06 OK
+    m=96 f(m)=96 decoded=96 torus_error_frac=0.000642607 OK
+    m=97 f(m)=95 decoded=95 torus_error_frac=0.00135733 OK
+    m=126 f(m)=66 decoded=66 torus_error_frac=0.00164962 OK
+    m=127 f(m)=65 decoded=65 torus_error_frac=0.00115569 OK
+    max_err=0.49165 avg_err=0.0341955 pass_count/total=13/15
+  [encrypted K0 t128_K1_candidate random]
+    m=0 f(m)=126 decoded=126 torus_error_frac=0.00052267 OK
+    m=1 f(m)=28 decoded=28 torus_error_frac=0.000359256 OK
+    m=2 f(m)=52 decoded=52 torus_error_frac=0.000817907 OK
+    m=3 f(m)=88 decoded=88 torus_error_frac=0.000457213 OK
+    m=31 f(m)=10 decoded=10 torus_error_frac=0.00327733 OK
+    m=32 f(m)=117 decoded=99 torus_error_frac=0.137091 FAIL
+    m=33 f(m)=99 decoded=99 torus_error_frac=0.000809284 OK
+    m=63 f(m)=63 decoded=2 torus_error_frac=0.475143 FAIL
+    m=64 f(m)=2 decoded=2 torus_error_frac=0.000346642 OK
+    m=65 f(m)=100 decoded=100 torus_error_frac=0.00221465 OK
+    m=95 f(m)=118 decoded=118 torus_error_frac=0.000232106 OK
+    m=96 f(m)=11 decoded=11 torus_error_frac=0.000374615 OK
+    m=97 f(m)=29 decoded=29 torus_error_frac=0.000924734 OK
+    m=126 f(m)=54 decoded=54 torus_error_frac=0.000410077 OK
+    m=127 f(m)=65 decoded=65 torus_error_frac=0.000307224 OK
+    max_err=0.475143 avg_err=0.0415525 pass_count/total=13/15
+  DIAGNOSTIC: encrypted K0 t128_K1_candidate had decode failures; continuing to K1 correction stages.
+=== Stage 7: hom_truncrepeat sign ===
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  expected nonzero coeffs: 20
+  sign=subtract max_err=0.000548546
+  sign=add max_err=0.456359
+  PASS (subtract convention)
+=== Stage 8: HomTruncRepeat parameter tests ===
+  [HomTruncRepeat param T64_beta4] T=64 beta=4
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+    T=64 beta=4
+    expected nonzero count=36
+    max_err=0.00232489 avg_err=0.000552222
+    t256_half_decode_gap=0.00195312 margin_to_t256_gap=-0.000371762 below_t256_gap=no
+    support expected count=36 first_indices={0,1,2,3,4,5,126,127,128,129,250,251,252,253,254,255,256,257,766,767,768,769,770,771,...}
+    support actual above threshold count=36 first_indices={0,1,2,3,4,5,126,127,128,129,250,251,252,253,254,255,256,257,766,767,768,769,770,771,...}
+    outside-window discarded=yes
+    PASS threshold=0.015625
+  [HomTruncRepeat param T48_beta8] T=48 beta=8
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+    T=48 beta=8
+    expected nonzero count=72
+    max_err=0.00251006 avg_err=0.000663524
+    t256_half_decode_gap=0.00195312 margin_to_t256_gap=-0.000556938 below_t256_gap=no
+    support expected count=72 first_indices={0,1,2,3,4,5,6,7,8,9,10,11,188,189,190,191,192,193,194,195,372,373,374,375,...}
+    support actual above threshold count=72 first_indices={0,1,2,3,4,5,6,7,8,9,10,11,188,189,190,191,192,193,194,195,372,373,374,375,...}
+    outside-window discarded=yes
+    PASS threshold=0.015625
+  [HomTruncRepeat param T31_beta16_t256] T=31 beta=16
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+    T=31 beta=16
+    expected nonzero count=144
+    max_err=0.00322532 avg_err=0.000832602
+    t256_half_decode_gap=0.00195312 margin_to_t256_gap=-0.00127219 below_t256_gap=no
+    support expected count=144 first_indices={0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,...}
+    support actual above threshold count=144 first_indices={0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,...}
+    outside-window discarded=yes
+    PASS threshold=0.015625
+  [HomTruncRepeat param T32_beta16_diagnostic] T=32 beta=16
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+    T=32 beta=16
+    expected nonzero count=128
+    max_err=0.00308789 avg_err=0.000845666
+    t256_half_decode_gap=0.00195312 margin_to_t256_gap=-0.00113476 below_t256_gap=no
+    support expected count=128 first_indices={0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,...}
+    support actual above threshold count=128 first_indices={0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,...}
+    outside-window discarded=yes
+    PASS threshold=0.0208333
+=== Stage 8b: HomTruncRepeat noise for selected candidates ===
+  measuring HTR T=18 beta=16 repeats=3
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  measuring HTR T=20 beta=8 repeats=3
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  measuring HTR T=22 beta=16 repeats=3
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  measuring HTR T=24 beta=4 repeats=3
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  measuring HTR T=24 beta=8 repeats=3
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  measuring HTR T=24 beta=16 repeats=3
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  measuring HTR T=25 beta=2 repeats=3
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  measuring HTR T=25 beta=8 repeats=3
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  measuring HTR T=26 beta=2 repeats=3
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  measuring HTR T=26 beta=4 repeats=3
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  measuring HTR T=26 beta=16 repeats=3
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  measuring HTR T=28 beta=2 repeats=3
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  measuring HTR T=28 beta=4 repeats=3
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  measuring HTR T=28 beta=8 repeats=3
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  measuring HTR T=28 beta=16 repeats=3
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  measuring HTR T=29 beta=8 repeats=3
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  measuring HTR T=32 beta=2 repeats=3
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  measuring HTR T=32 beta=4 repeats=3
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...
+    256/1024
+    512/1024
+    768/1024
+    1024/1024
+  TruncRepeatKey done.
+  TruncRepeatKey: 1024 TRGSWFFT...

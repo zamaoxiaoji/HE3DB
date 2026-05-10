@@ -212,6 +212,7 @@ int main()
 {
     int num_test = 100;
     tlwelvl1_comparison_test(4, num_test);
+    tlwelvl1_comparison_test(8, num_test);
     tlwelvl2_comparison_test(16, num_test);
     tlwelvl2_comparison_test(32, num_test);
 }
